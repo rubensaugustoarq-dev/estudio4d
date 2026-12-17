@@ -1,8 +1,8 @@
 import {schedule} from './cronograma'
 import {finish} from './acabamentos'
-import {motion} from './modular'
 import * as T from 'three'
 import {giro} from './giro'
+import {leve} from './leve'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 const $=id=>document.getElementById(id),msg=t=>$('status').textContent=t
@@ -14,10 +14,25 @@ let sun=new T.DirectionalLight(0xffeedc,2.3)
 sun.position.set(6,10,5)
 s.add(sun,new T.HemisphereLight(0xffffff,0xb9c1cf,2))
 let model,parts,A,B,key,playing=false,rec
+// Acima de PESADO malhas, o modelo é desenhado em blocos e a lista lateral agrupa peças iguais.
+const PESADO=2000,bloco=leve(r,s,cam,sun)
+let sujo=true,etapaAtual=6,linhas=[]
+const emBlocos=()=>$('modo').value==='sketch'||parts.length>PESADO
 const phases=['Sempre','Base','Estrutura','Paredes','Esquadrias','Cobertura','Acabamento']
 const projectPlan=schedule(phases,download,seek)
 function draw(){
- baseStudio.visible=!site.visible&&!focus&&!document.body.classList.contains('review');r.render(s,cam)
+ baseStudio.visible=!site.visible&&!focus&&!document.body.classList.contains('review');
+ if(parts){
+ bloco.sketch=$('modo').value==='sketch'
+ const usar=emBlocos()
+ if(usar!==bloco.ligado){bloco.ligado=usar;sujo||=usar}
+ if(usar){
+ if(sujo){model.updateMatrixWorld(true);bloco.montar(parts);sujo=false}
+ if(focus){bloco.focar(parts,...par);bloco.tudo()}else{bloco.semFoco();bloco.etapa(etapaAtual)}
+ }
+ model.visible=!usar
+ }
+ bloco.ligado?bloco.desenhar():r.render(s,cam)
  if(focus){
  const v=focus.clone().project(cam),pin=$('pin')
  pin.hidden=Math.abs(v.x)>1||Math.abs(v.y)>1||Math.abs(v.z)>1
@@ -30,8 +45,7 @@ function seek(){
  restore()
 
  const t=+$('time').value/1000,finished=$('complete').checked,n=projectPlan.frame(finished?1:t)
- if(key.startsWith('Estudo modular |'))motion(model.children[0],t)
- parts.forEach(o=>o.visible=o.step<=n)
+ etapaAtual=n;parts.forEach(o=>o.visible=o.step<=n)
  $('stage').textContent=phases[n]
  $('idx').textContent='Etapa '+n+' de 6'
  $('desc').textContent=['','Preparar a base','Montar a estrutura','Executar as vedações','Instalar portas e janelas','Fechar a cobertura','Finalizar a obra'][n]
@@ -48,10 +62,45 @@ function seek(){
  ctrl.update();draw()
 }
 let sourceFiles=[]
+// Ajustes salvos sozinhos neste navegador: etapas, prazos, custos, câmera e luz de cada modelo.
+const AJ='ajustes4d'
+let igual='',espera
+const nomeModelo=()=>key.split(';').map(x=>x.split('|')[0]).join(' + ')
+const lerAjustes=()=>{try{return JSON.parse(localStorage.getItem(AJ))||{}}catch{return {}}}
+const ajustes=()=>({key,A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,light:$('grade').value,steps:parts.map(o=>o.step),seconds:$('sec').value})
+function guardarAjustes(){
+ clearTimeout(espera)
+ if(!parts||key==='demo'||playing)return
+ const q=ajustes(),texto=JSON.stringify(q)
+ if(texto===igual)return
+ const todos=lerAjustes();todos[nomeModelo()]={...q,quando:Date.now()}
+ for(const [k] of Object.entries(todos).sort((a,b)=>b[1].quando-a[1].quando).slice(12))delete todos[k]
+ try{localStorage.setItem(AJ,JSON.stringify(todos));igual=texto}catch(err){console.warn('Ajustes não salvos',err)}
+}
+function recuperarAjustes(){
+ if(key==='demo')return false
+ const q=lerAjustes()[nomeModelo()]
+ if(q){
+ // prazos, custos e luz valem para qualquer revisão do arquivo; câmera e etapas por peça só para o mesmo arquivo
+ $('complete').checked=!!q.finished;$('grade').value=q.light||'day';$('grade').onchange();$('route').value=q.route||'custom';$('sec').value=q.seconds||12
+ if(q.key===key&&q.steps?.length===parts.length){
+ A=q.A;B=q.B
+ parts.forEach((o,i)=>o.step=q.steps[i]);sujo=true
+ for(const l of linhas)l.sel.selectedIndex=l.row.dataset.k=l.itens[0].step
+ }
+ projectPlan.read(q.plan5)
+ }
+ igual=JSON.stringify(ajustes())
+ return !!q
+}
+for(const e of ['change','click'])addEventListener(e,()=>{clearTimeout(espera);espera=setTimeout(guardarAjustes,400)})
+addEventListener('pagehide',guardarAjustes)
+let recuperado=''
 function load(obj,id){
  const list=[],box=new T.Box3().setFromObject(obj),scale=10/box.getSize(new T.Vector3()).length()
  obj.traverse(o=>{if(o.isMesh)list.push(o)})
  if(!list.length||!Number.isFinite(scale)||scale<=0)throw Error()
+ if(model)guardarAjustes()
  sourceFiles=[];clearList()
  if(model){s.remove(model);parts.forEach(o=>{o.geometry.dispose();if(!o.original)o.material.dispose?.()})}
  $('intake').replaceChildren()
@@ -76,26 +125,31 @@ function load(obj,id){
  list.forEach(o=>o.castShadow=o.receiveShadow=true)
  model=new T.Group();model.add(obj);model.scale.setScalar(scale)
  model.position.copy(box.getCenter(new T.Vector3())).multiplyScalar(-scale);model.position.y=-box.min.y*scale
- s.add(model);parts=list;key=id
+ s.add(model);parts=list;key=id;sujo=true;bloco.limpar()
  A=[-.55,.85,17,0,2,0];B=[.56,1.03,15,0,1.55,0]
- if(id.startsWith('Estudo modular |')){
- const mid=(box.max.y-box.min.y)*scale/2
- A=[-.55,.85,18,0,mid,0];B=[.56,1.03,16,0,mid,0]
- }
  $('complete').checked=false;projectPlan.reset(obj);$('rows').replaceChildren()
+linhas=[]
+ const grupos=new Map(),juntar=parts.length>PESADO
  parts.forEach((o,i)=>{
- const row=document.createElement('label'),sel=document.createElement('select')
- row.textContent=(o.place?o.place+' · ':'')+o.name||'Peça '+(i+1)
- phases.forEach(p=>sel.add(new Option(p,p)))
- sel.selectedIndex=o.step??0;o.step=sel.selectedIndex
- row.dataset.k=o.step
- sel.onchange=()=>{o.step=row.dataset.k=sel.selectedIndex;seek()}
- row.append(sel);$('rows').append(row)
+ const nome=o.name.split(' · ').slice(1).join(' · ').replace(/ #\d+ /,' ').replace(/:\d+$/,''),k=juntar?[o.source,o.place,nome||o.name].join('|'):i
+ grupos.has(k)?grupos.get(k).itens.push(o):grupos.set(k,{itens:[o],nome})
  })
+ const lista=document.createDocumentFragment()
+ ;[...grupos.values()].forEach(({itens,nome},i)=>{
+ const o=itens[0]
+ const row=document.createElement('label'),sel=document.createElement('select')
+ row.textContent=juntar?(nome||o.name||'Peça')+(o.place?' · '+o.place:'')+' · '+itens.length+(itens.length===1?' malha':' malhas'):(o.place?o.place+' · ':'')+o.name||'Peça '+(i+1)
+ if(juntar)row.title=o.name.split(' · ')[0]
+ phases.forEach(p=>sel.add(new Option(p,p)))
+ sel.selectedIndex=o.step??0;for(const x of itens)x.step=sel.selectedIndex
+ row.dataset.k=o.step
+ sel.onchange=()=>{for(const x of itens)x.step=sel.selectedIndex;row.dataset.k=sel.selectedIndex;sujo=true;seek()}
+ row.append(sel);lista.append(row);linhas.push({sel,row,itens})
+ })
+ $('rows').append(lista)
  if(id!=='demo')inicio(false)
- $('nMalhas').textContent=parts.length.toLocaleString('pt-BR')
- $('count').textContent=parts.length+' malhas · escolha a etapa de entrada'
- $('time').value=1000;seek()
+ $('count').textContent=parts.length.toLocaleString('pt-BR')+' malhas'+(juntar?' em '+linhas.length.toLocaleString('pt-BR')+' grupos':'')+' · escolha a etapa de entrada'
+ $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';seek()
 }
 const demo=new T.Group()
 function block(name,k,color,x,y,z,w,h,l){
@@ -123,7 +177,7 @@ sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.1,far:45})
 sun.shadow.normalBias=.018
 sun.position.set(-8,14,7)
-let focus=null
+let focus=null,par=[]
 function restore(){
  focus=null;$('pin').hidden=true
  for(const o of parts||[])if(o.original)o.material=o.original
@@ -138,7 +192,7 @@ function mode(review){
  $('home').className=review?'':'primary';$('review').className=review?'primary':''
  seek()
 }
-$('home').onclick=()=>mode(false)
+$('home').onclick=()=>{mode(false);if(!$('status').textContent)msg('Arraste para girar · Roda para aproximar · Botão direito para deslocar')}
 $('review').onclick=()=>mode(true)
 $('green').onchange=()=>{site.visible=$('green').checked;draw()}
 $('reset').onclick=()=>seek()
@@ -148,8 +202,8 @@ const red=new T.MeshStandardMaterial({color:0xe24d39,side:T.DoubleSide,transpare
 function inspect(q,i,btn){
  restore()
  document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('active',b===btn))
- focus=q.center;site.visible=false;s.background.set(0xf4f4f6)
- for(const o of parts){
+ focus=q.center;par=[q.a.item,q.b.item];site.visible=false;s.background.set(0xf4f4f6)
+ if(!emBlocos())for(const o of parts){
  o.original??=o.material;o.visible=true
  o.material=o.item===q.a.item?red:o.item===q.b.item?blue:ghost
  }
@@ -189,12 +243,13 @@ for(let i=0;i<12;i++)block('Ripado '+i,6,0xb37a47,-2.95+i*.075,1.58,2.15,.045,2.
 for(let i=0;i<5;i++)block('Caixilho '+i,4,0x213546,-.7+i*.85,1.65,2.09,.055,2.44,.065)
 for(let i=0;i<3;i++)block('Vidro lateral '+i,4,0x548894,3.03,1.66,-1.28+i*1.16,.09,2.3,1.09)
 for(let i=0;i<26;i++)block('Friso da cobertura '+i,5,0x40555c,-3.65+i*.29,3.46,0,.032,.044,5.44)
+try{$('modo').value=localStorage.getItem('modo4d')==='sketch'?'sketch':'real'}catch{}
 load(demo,'demo');mode(false);inicio(true)
-$('inicio').onclick=()=>{mode(false);inicio(true)}
+$('inicio').onclick=()=>{mode(false);inicio(true);msg('')}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$(b.dataset.ir).click())
 function enviarTema(){frame.contentWindow?.postMessage({tema:document.documentElement.dataset.tema},'*')}
 $('tema').onclick=()=>{const d=document.documentElement.dataset;d.tema=d.tema==='escuro'?'claro':'escuro';try{localStorage.setItem('tema4d',d.tema)}catch{}enviarTema()}
-giro(ctrl,r.domElement,()=>$('girar').checked&&!playing&&!focus&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('busy'))
+giro(ctrl,r.domElement,()=>!document.body.classList.contains('inicio')&&$('girar').checked&&!playing&&!focus&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('busy'))
 $('time').oninput=seek
 $('start').onclick=()=>{A=pose();msg('Vista inicial salva na sessão.')}
 $('end').onclick=()=>{B=pose();msg('Vista final salva na sessão.')}
@@ -206,31 +261,21 @@ $('file').onchange=async e=>{
  document.body.classList.add('busy');msg('Lendo IFC…')
  const obj=await readIFC(files)
  load(obj,files.map(x=>x.name+'|'+x.size).join(';'))
- sourceFiles=files;mode(true);msg(files.map(x=>x.name).join(' + ')+' · Confira o alinhamento antes de verificar.');return
+ sourceFiles=files;mode(true);msg(files.map(x=>x.name).join(' + ')+' · Confira o alinhamento antes de verificar.'+recuperado);return
  }
  if(files.length>1||!/[.]glb$/i.test(f.name))throw Error('Selecione apenas IFCs ou um GLB.')
  const manager=new T.LoadingManager()
  manager.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error();return url})
  const data=await new GLTFLoader(manager).parseAsync(await f.arrayBuffer(),'')
- load(data.scene,f.name+'-'+f.size);msg(f.name+' · Distribua as peças pelas etapas.')
+ load(data.scene,f.name+'-'+f.size);msg(f.name+' · Distribua as peças pelas etapas.'+recuperado)
  }catch(err){console.error(err);msg("Falha ao abrir. "+err.message)}finally{document.body.classList.remove('busy');e.target.value=''}
  e.target.value=''
 }
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-$('save').onclick=()=>download(new Blob([JSON.stringify({key,A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,light:$('grade').value,steps:parts.map(o=>o.step),seconds:$('sec').value})]),'ajustes.json')
-$('read').onchange=async e=>{
- try{
- const q=JSON.parse(await e.target.files[0].text())
- if(q.key!==key||![q.A,q.B].every(a=>Array.isArray(a)&&a.length===6&&a.every(Number.isFinite))||!Array.isArray(q.steps)||q.steps.length!==parts.length||!q.steps.every(i=>Number.isInteger(i)&&phases[i]))throw Error()
- A=q.A;B=q.B;$('complete').checked=!!q.finished;$('grade').value=q.light||'day';$('grade').onchange();projectPlan.read(q.plan5);$('route').value=q.route||'custom';$('sec').value=q.seconds
- document.querySelectorAll('#rows select').forEach((el,i)=>el.selectedIndex=parts[i].step=el.parentNode.dataset.k=q.steps[i])
- seek();msg('Ajustes restaurados.')
- }catch{msg('Confira o JSON e abra primeiro o mesmo modelo.')}
- e.target.value=''
-}
 $('route').onchange=seek
+$('modo').onchange=()=>{try{localStorage.setItem('modo4d',$('modo').value)}catch{}const a=document.querySelector('#results .active');focus&&a?a.click():draw()}
 $('grade').onchange=()=>{
  const warm=$('grade').value==='warm',soft=$('grade').value==='soft'
  sun.color.set(warm?0xffb575:soft?0xe2f0ff:0xffeedc)
@@ -270,8 +315,6 @@ function run(record){
 $('play').onclick=()=>run(false)
 $('record').onclick=()=>run(true)
 
-import {library} from './biblioteca'
-library(load,mode,download,msg)
 
 const frameBox=document.createElement('dialog')
 frameBox.id='quadro'

@@ -41,3 +41,28 @@
 #notaPBR{margin-top:8px;line-height:1.4}
 @media(max-width:930px){.labGrid{grid-template-columns:minmax(0,1fr) 240px}.labLib{grid-column:1/-1;padding:10px}.labLib h3{display:none}#catalogo{display:flex;overflow:auto}#catalogo button{flex:0 0 94px}}
 @media(max-width:660px){.labGrid{display:flex;flex-direction:column}.labHead{position:sticky;top:0;z-index:3}#palcoPBR{min-height:310px}#labPBR .labBar>*{padding:0 5px;font-size:11px}.labBar{padding:8px 3px}.labParams{padding:16px 20px}#catalogo button{flex:0 0 83px}#catalogo canvas{height:49px}}
+
+.labTabs,.filtroLab,.canalLab,#tiposLab{display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.labTabs button,.filtroLab select,.canalLab button:first-child,#tiposLab button{flex:1}
+#labPBR .labTabs button{margin:0;padding:0 7px;border-color:transparent;color:#ccc;background:#19191b}
+#labPBR .labTabs button[aria-pressed=true]{color:#fff;border-color:#67676a;background:#38383b}
+#labPBR #favLab{font-size:19px;padding:0 9px}
+#catalogo{max-height:510px;overflow:auto;align-content:start}
+#catalogo button{position:relative;overflow-wrap:anywhere}
+#catalogo img{width:100%;aspect-ratio:1.22;object-fit:contain;background:#38383a;border-radius:6px}
+.favoritoLab:after{content:'★';position:absolute;top:6px;right:6px;background:#191919cc;padding:2px 4px;border-radius:6px;color:#fff}
+#labPBR #nomeLab,#grupoLab{width:100%;margin-top:6px;background:#303033;color:white}
+#labPBR #nomeLab{border:1px solid #505053}
+#gravarLab summary,#blocosLab summary{padding:8px 0;cursor:pointer;font-weight:600}
+#mapasLab small,#avisoLab,#vazioLab{display:block;color:#ceced3;line-height:1.45;overflow-wrap:anywhere}
+#labPBR .canalLab{margin:0}
+#labPBR .canalLab button:first-child{justify-content:start}
+#labPBR #lblSim{justify-content:start;gap:7px;font-size:12px;margin:8px 0}
+#blocosLab{margin-top:8px}
+#blocosLab small{display:block;margin:4px 0 9px}
+#blocosLab button{font-size:12px;padding:0 6px;min-width:0}
+#editarLab select,#importLab{width:100%;margin-bottom:8px}
+#editarLab label{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+#editarLab input{width:58%}
+@media(min-width:931px){.labGrid{grid-template-columns:242px minmax(0,1fr) 278px}.labParams,.labLib{max-height:min(77dvh,650px);overflow:auto}.labParams{padding:14px 16px}.labParams label{margin-bottom:7px}.labTarget{margin-top:6px;padding-top:6px}}
+@media(max-width:930px){.labLib{min-width:0}#catalogo img{height:50px}}

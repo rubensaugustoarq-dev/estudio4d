@@ -1,3 +1,4 @@
+import {biblioteca,canaisPBR} from './acervo'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -84,8 +85,8 @@ function mapasDe(id){
  const par={map:textura(c,true),bumpMap:textura(h)}
  par.roughnessMap=par.bumpMap;mapas.set(id,par);return par
 }
-function material(p){
- return new T.MeshStandardMaterial({...mapasDe(p.id),color:p.cor,metalness:p.met/100,
+function material(p,previa=false){
+ return new T.MeshStandardMaterial({...canaisPBR(p,mapasDe(p.id),previa),normalScale:new T.Vector2(p.alt/50,p.alt/50),displacementScale:p.alt*.0012,displacementBias:-p.alt*.0006,color:p.cor,metalness:p.met/100,
  roughness:p.rug/100,bumpScale:p.alt*.00055,envMap:reflexo(),envMapIntensity:p.id==='glass'?1.45:.72,
  transparent:p.op<100,opacity:p.op/100,depthWrite:p.op===100,side:T.DoubleSide})
 }
@@ -124,7 +125,7 @@ export function casa(o){
  o.castShadow=id!=='glass';ajustarUV(o.geometry,preset(id),true)
  // Para mudar de acabamento, projetar de novo nas dimensões da peça.
 }
-export function laboratorio({alvo,render,pesado}){
+export function laboratorio({similares,alvo,render,pesado}){
  const $=id=>document.getElementById(id)
  const dlg=document.createElement('dialog');dlg.id='labPBR';dlg.setAttribute('aria-labelledby','tituloPBR')
  const sliders=[['rug','Rugosidade'],['met','Metalicidade'],['alt','Relevo'],['op','Opacidade'],['rep','Repetição']]
@@ -140,11 +141,12 @@ export function laboratorio({alvo,render,pesado}){
  ${sliders.map(([k,t])=>'<label>'+t+'<output id="v'+k+'"></output><input id="p'+k+'" type="range" min="'+(k==='rep'?0.25:k==='op'?5:k==='rug'?3:0)+'" max="'+(k==='rep'?5:100)+'" step="'+(k==='rep'?.25:1)+'"></label>').join('')}
  <button id="padraoPBR">Redefinir amostra</button>
  <div class="labTarget"><small>Peça selecionada</small><b id="pecaPBR"></b>
- <button id="usarPBR">Aplicar à peça</button><button id="originalPBR">Restaurar original</button>
+ <label id="lblSim"><input type="checkbox" id="simLab"><span id="qtdLab"></span></label><button id="usarPBR">Aplicar à peça</button><button id="originalPBR">Restaurar original</button>
  <small id="notaPBR"></small></div></div></div>`
  document.body.append(dlg)
  $('info4').insertAdjacentHTML('afterend','<button id="abrirPBR">Testar materiais</button>')
  $('sairPBR').onclick=()=>dlg.close()
+ let sync,grupo=[]
  let renderer,camera,scene,orb,mesh,sol,amostra,linha,frame=0
  function desenhar(){
  if(!dlg.open||!renderer)return
@@ -167,7 +169,7 @@ export function laboratorio({alvo,render,pesado}){
  function forma(){
  const f=$('formaPBR').selectedIndex
  mesh.geometry.dispose()
- mesh.geometry=f===0?new T.SphereGeometry(1.12,96,64):f===1?new RoundedBoxGeometry(1.68,1.68,1.68,5,.075):new RoundedBoxGeometry(2,2,.105,3,.025)
+ mesh.geometry=f===0?new T.SphereGeometry(1.12,96,64):f===1?new RoundedBoxGeometry(1.68,1.68,1.68,5,.075):amostra.files?.displacementMap?new T.PlaneGeometry(2,2,128,128):new RoundedBoxGeometry(2,2,.105,3,.025)
  mesh.rotation.set(f===1?.29:0,f===1?-.63:0,0)
  ajustarUV(mesh.geometry,amostra,false);vista()
  }
@@ -189,12 +191,18 @@ export function laboratorio({alvo,render,pesado}){
  btn.dataset.pbr=id;btn.append(c,nome);btn.onclick=()=>escolher(preset(id))
  $('catalogo').append(btn)
  }
+ sync=biblioteca({ler:()=>amostra,escolher,mini:()=>{
+ desenhar()
+ const c=canvas(120,96),v=renderer.domElement,d=Math.min(v.width,v.height)
+ c.getContext('2d').drawImage(v,(v.width-d)/2,(v.height-d)/2,d,d,12,0,96,96)
+ return c.toDataURL()
+ }})
  }
  function escolher(p){
  amostra={...p};$('nomePBR').textContent=p.nome;$('corPBR').value=p.cor
  for(const [k] of sliders)$('p'+k).value=p[k]
  for(const b of $('catalogo').children)b.setAttribute('aria-pressed',String(b.dataset.pbr===p.id))
- mesh.material.dispose();mesh.material=material(p)
+ mesh.material.dispose();mesh.material=material(p,true);sync(p)
  forma();ajuste()
  }
  function ajuste(){
@@ -204,7 +212,7 @@ export function laboratorio({alvo,render,pesado}){
  amostra[k]=+$('p'+k).value
  $('v'+k).value=amostra[k].toLocaleString('pt-BR')+(k==='rep'?'×':'%')
  }
- m.roughness=amostra.rug/100;m.metalness=amostra.met/100;m.bumpScale=amostra.alt*.00055
+ m.roughness=amostra.rug/100;m.metalness=amostra.met/100;m.bumpScale=amostra.alt*.00055;m.normalScale.setScalar(amostra.alt/50);m.displacementScale=amostra.alt*.0012;m.displacementBias=-amostra.alt*.0006
  m.opacity=amostra.op/100;m.transparent=m.opacity<1;m.depthWrite=!m.transparent
  desenhar()
  }
@@ -226,7 +234,7 @@ export function laboratorio({alvo,render,pesado}){
  $('padraoPBR').onclick=()=>escolher(preset(amostra.id))
  function usar(p){
  if(pesado()||linha!==alvo())return
- for(const o of linha.itens)aplicar(o,p)
+ for(const o of ($('simLab').checked?grupo:linha.itens))aplicar(o,p)
  dlg.close();render()
  }
  $('usarPBR').onclick=()=>usar(amostra)
@@ -235,6 +243,12 @@ export function laboratorio({alvo,render,pesado}){
  linha=alvo();if(!linha)return
  dlg.showModal()
  if(!renderer)init()
+ $('ajLab').click()
+ $('gravarLab').open=false
+ grupo=pesado()?[]:similares(linha.itens[0])
+ $('simLab').checked=false;$('lblSim').hidden=grupo.length<=linha.itens.length
+ $('qtdLab').textContent='Incluir semelhantes · '+grupo.length+' peças'
+ $('lblSim').title='Mesmo nome de elemento no mesmo arquivo, sem a numeração final.'
  $('pecaPBR').textContent=linha.nome
  $('usarPBR').disabled=pesado()
  $('originalPBR').disabled=pesado()||!linha.itens.some(o=>base.has(o)&&o.geometry!==base.get(o).geo)

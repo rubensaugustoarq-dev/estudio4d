@@ -1,3 +1,5 @@
+import {blocos} from './blocos'
+let ambiente3d
 import {casa,laboratorio} from './materiais'
 const pbr=document.body.hasAttribute('data-pbr')
 import {grafite} from './grafite'
@@ -29,6 +31,7 @@ function draw(){
  if(parts){
  bloco.sketch=$('modo').value==='sketch'
  const usar=emBlocos()
+ ambiente3d?.atualizar(usar)
  if(usar!==bloco.ligado){bloco.ligado=usar;sujo||=usar}
  if(usar){
  if(sujo){model.updateMatrixWorld(true);bloco.montar(ui?.filtrar(parts)??parts);sujo=false}
@@ -107,7 +110,7 @@ function load(obj,id){
  obj.traverse(o=>{if(o.isMesh)list.push(o)})
  if(!list.length||!Number.isFinite(scale)||scale<=0)throw Error()
  if(model)guardarAjustes()
- ui?.limpar();sourceFiles=[];clearList()
+ ambiente3d?.limpar();ui?.limpar();sourceFiles=[];clearList()
  if(model){s.remove(model);parts.forEach(o=>{o.geometry.dispose();if(!o.original)o.material.dispose?.()})}
  $('intake').replaceChildren()
  $('json').hidden=!obj.reports
@@ -355,10 +358,14 @@ if(document.body.hasAttribute('data-grafite')){
  const hit=ray.intersectObjects(parts.filter(o=>o.visible),false)[0]
  return hit&&linhas.find(l=>l.itens.includes(hit.object))
  }})
- if(pbr)laboratorio({alvo:()=>ui.alvo(),pesado:()=>parts.length>PESADO,render:()=>{
+ if(pbr)laboratorio({similares:o=>{
+ const grupo=x=>key==='demo'?x.name.replace(/\s+-?\d+.*$/,''):(x.name||'').replace(/ #\d+ /,' ').replace(/:\d+$/,'')
+ return parts.filter(x=>x===o||(grupo(o)&&x.source===o.source&&x.ifcClass===o.ifcClass&&grupo(x)===grupo(o)))
+ },alvo:()=>ui.alvo(),pesado:()=>parts.length>PESADO,render:()=>{
  $('modo').value='real';sujo=true;draw()
  msg('Material atualizado · '+ui.alvo().nome+' · Alteração local desta sessão')
  }})
+ if(pbr)ambiente3d=blocos({s,cam,draw,msg,pesado:()=>parts.length>PESADO,escala:()=>model.scale.x,modo:()=>{$('modo').value='real';sujo=true;draw()}})
  ui.listar()
  $('girar').checked=false
  $('home').click()

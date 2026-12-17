@@ -227,6 +227,56 @@ async function run(){
  await page.getByText('milimetros.ifc',{exact:true}).first().waitFor({state:'attached'})
  await page.selectOption('#modo','real')
  await medirTopo(15)
+ const abrirPares=async()=>{
+   await page.setInputFiles('#file',[
+     {name:'Arquitetura.ifc',mimeType:'application/octet-stream',buffer:modelo([[1,0],[2,3],[3,6]])},
+     {name:'Estrutura.ifc',mimeType:'application/octet-stream',buffer:modelo([[4,0],[5,1],[6,6]])}])
+   await page.locator('#intake').getByText(/Arquitetura.ifc/).first().waitFor({state:'attached'})
+ }
+ await abrirPares()
+ await page.click('#regrasBIM summary')
+ await page.locator('#paresBIM label:visible input').uncheck()
+ await page.click('#scan')
+ assert.match(await page.locator('#avisoBIM').textContent(),/Escolha/)
+ await page.locator('#paresBIM label:visible input').check()
+ await page.fill('#minBIM','1001')
+ await page.click('#scan')
+ await page.getByText('0 possíveis interferências',{exact:true}).waitFor()
+ const verificar=async()=>{
+   await page.click('#scan')
+   await page.getByText('2 possíveis interferências',{exact:true}).waitFor()
+ }
+ await page.fill('#minBIM','1')
+ await verificar()
+ await page.selectOption('#grauBIM','Alta')
+ await page.selectOption('#estadoBIM','Em análise')
+ await page.fill('#pessoaBIM','Equipe BIM')
+ await page.fill('#notaBIM','Conferir A & B')
+ await page.click('#fotoBIM')
+ await page.waitForSelector('#previaBIM')
+ const baixar=async id=>{
+   const [d]=await Promise.all([page.waitForEvent('download'),page.click('#'+id)])
+   return require('node:fs').readFileSync(await d.path())
+ }
+ const png=await baixar('pngBIM')
+ assert.equal(png.subarray(1,4).toString(),'PNG')
+ assert.ok((await baixar('report')).toString().includes('Equipe BIM'))
+ const pdf=await require('pdf-lib').PDFDocument.load(await baixar('pdfBIM'))
+ assert.equal(pdf.getPageCount(),2)
+ const zip=require('fflate').unzipSync(await baixar('bcfBIM'))
+ const xmlFiles=Object.keys(zip).filter(p=>!p.endsWith('.png'))
+ assert.equal(xmlFiles.length,5)
+ assert.equal(Object.keys(zip).filter(k=>k.endsWith('snapshot.png')).length,1)
+ const xmls=xmlFiles.map(p=>Buffer.from(zip[p]).toString())
+ assert.ok(xmls.some(x=>x.includes('Conferir A &amp; B')))
+ assert.ok(await page.evaluate(xs=>xs.every(x=>!new DOMParser().parseFromString(x,'application/xml').querySelector('parsererror')),xmls))
+ await page.reload()
+ await abrirPares()
+ await verificar()
+ assert.equal(await page.inputValue('#estadoBIM'),'Em análise')
+ assert.equal(await page.inputValue('#grauBIM'),'Alta')
+ assert.equal(await page.inputValue('#notaBIM'),'Conferir A & B')
+ console.log('Central BIM validada: matriz, limite, captura, CSV, PDF, BCF e reabertura')
  assert.deepEqual(errors,[])
  }catch(e){console.error(await page.locator('body').innerText());throw e}
  }finally{await browser.close()}

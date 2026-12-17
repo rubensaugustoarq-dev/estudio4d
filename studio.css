@@ -117,3 +117,14 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 #qLista b{text-align:right}
 #qAviso{color:var(--c-orange)}
 @media(max-width:650px){#qLista>div>div{grid-template-columns:1fr auto}#qLista>div>div span{grid-column:1/-1}}
+
+#regrasBIM,#editorBIM{background:var(--soft);padding:12px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+#regrasBIM summary{font-weight:600;cursor:pointer}
+#paresBIM{max-height:200px;overflow:auto}
+#paresBIM label{display:block;margin:7px 0}
+#regrasBIM>label,#editorBIM label{display:grid;gap:4px;margin:9px 0;font-size:12px;font-weight:600}
+#regrasBIM small,#editorBIM small{display:block;color:var(--muted);margin-top:8px}
+#editorBIM textarea{resize:vertical;min-height:66px;font:inherit}
+#previaBIM{width:100%;border-radius:8px;margin-top:8px}
+#itensBIM,#avisoBIM{font-size:12px}
+#saidasBIM{margin:8px 0}

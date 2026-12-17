@@ -83,22 +83,23 @@ function inside(a,b,m){
  const hits=tree(a).raycast(new T.Ray(p,new T.Vector3(.721,.356,.91).normalize()),T.DoubleSide)
  return hits.length%2===1
 }
-export function detect(parts,cross){
+export function detect(parts,cross,regras){
  const sorted=parts.map(o=>({o,b:new T.Box3().setFromObject(o)})).sort((a,b)=>a.b.min.x-b.b.min.x)
  const pairs=new Map()
  for(let i=0;i<sorted.length;i++){
  const {o:a,b:box}=sorted[i]
  for(let j=i+1;j<sorted.length&&sorted[j].b.min.x<box.max.x;j++){
  const {o:b,b:bb}=sorted[j]
- if(a.item===b.item||cross&&a.source===b.source)continue
+ if(a.item===b.item||cross&&a.source===b.source||!regras.permite(a,b))continue
  const key=[a.item,b.item].sort().join('/')
  if(pairs.has(key))continue
  const overlap=box.clone().intersect(bb),size=overlap.getSize(new T.Vector3())
- if(Math.min(...size.toArray())<1e-7)continue
+ const mm=regras.mm(size)
+ if(Math.min(...size.toArray())<1e-7||mm+1e-6<regras.minimo)continue
  const m=a.matrixWorld.clone().invert().multiply(b.matrixWorld)
  tree(b)
  if(tree(a).intersectsGeometry(b.geometry,m)||inside(a,b,m)||inside(b,a,m.clone().invert()))
- pairs.set(key,{a,b,center:overlap.getCenter(new T.Vector3()),size:size.length()})
+ pairs.set(key,{a,b,mm,center:overlap.getCenter(new T.Vector3()),size:size.length()})
  }
  }
  return [...pairs.values()]

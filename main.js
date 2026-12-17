@@ -1,3 +1,4 @@
+import {central} from './central-bim'
 import {quantitativos} from './quantitativos'
 import {caixaCorte} from './corte'
 import {medidor} from './medidor'
@@ -165,6 +166,7 @@ function load(obj,id){
  $('cross').checked=$('cross').disabled=false
  $('cross').disabled=!ifc||!list.some(o=>o.source>0)
  $('cross').checked=!$('cross').disabled
+ centralBIM.iniciar(ifc?list:[],id)
  $('green').checked=id==='demo'
  $('projetoIFC').hidden=!ifc
  $('title').textContent=id==='demo'?'Casa Alameda':id.split('|')[0]
@@ -261,29 +263,20 @@ function inspect(q,i,btn){
  $('idx').textContent='Revisão BIM';$('stage').textContent='Possível conflito';$('desc').textContent='Nº '+(i+1)+' · Verificar em projeto'
  ctrl.update();draw()
 }
-function clearList(){
- $('results').replaceChildren();$('report').disabled=true;$('total').textContent=''
-}
-$('cross').onchange=()=>{clearList();seek()}
+const centralBIM=central({canvas:r.domElement,cam,modelo:()=>model,inspecionar:inspect,draw,download,
+ invalidar:()=>{clearList();if(focus)seek()},
+ emFoco:q=>focus===q.center})
+function clearList(){centralBIM.limpar()}
 $('scan').onclick=async()=>{
+ const regras=centralBIM.criterios()
+ if(!regras)return
  sairInspecao();clearList();seek();msg('Verificando elementos…')
  document.body.classList.add('busy')
  try{
  await new Promise(ok=>setTimeout(ok,60))
  model.updateMatrixWorld(true)
- const pairs=detect(parts,$('cross').checked)
- $('total').textContent=pairs.length===1?'1 possível interferência':pairs.length+' possíveis interferências'
- pairs.forEach((q,i)=>{
- const btn=document.createElement('button')
- btn.textContent=(i+1)+' · '+q.a.name+' × '+q.b.name
- btn.onclick=()=>inspect(q,i,btn);$('results').append(btn)
- })
- $('report').disabled=false
- $('report').onclick=()=>{
- const rows=[['Número','Elemento A','GUID A','Elemento B','GUID B','Estado'],...pairs.map(({a,b},i)=>[i+1,a.name,a.guid,b.name,b.guid,'A verificar'])]
- download(new Blob(['\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n')]),'revisao.csv')
- }
- $('results').firstChild?.click()
+ const pairs=detect(parts,$('cross').checked,regras)
+ centralBIM.mostrar(pairs)
  msg('Verificação concluída · '+parts.length+' malhas importadas. Marcador aproximado.')
  }catch(err){console.error(err);msg('Análise interrompida. Verifique as malhas.')}finally{document.body.classList.remove('busy')}
 }

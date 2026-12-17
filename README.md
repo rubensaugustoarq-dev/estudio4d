@@ -53,6 +53,13 @@ Os totais separam classe, conjunto e campo de quantidade. Não some campos bruto
 
 **Resumo CSV** contém uma linha de contagem por grupo e linhas de medidas. **Elementos CSV** contém uma linha por campo com arquivo, Express ID, GlobalId e valores originais. Filtrar a janela afeta ambas as exportações. Os CSV usam UTF-8, separador ponto e vírgula e vírgula decimal.
 
+## Central de compatibilização
+Em **Revisão BIM**, defina as disciplinas na árvore e escolha os pares de arquivos na matriz. Desmarque **Só entre arquivos** para incluir análises internas. O filtro em mm descarta candidatos quando a menor dimensão da interseção das caixas alinhadas aos eixos fica abaixo do limite. Não é profundidade de penetração, distância livre nem verificação normativa. A confirmação usa as malhas. A lista mostra a primeira interseção encontrada por par de elementos.
+
+Selecione a ocorrência, classifique manualmente a gravidade e registre estado, responsável e observações. O navegador guarda os registros por conjunto de nomes, tamanhos e ordem dos arquivos, IDs das peças, classes e GlobalIds. Não é controle de revisões. Revalide os registros se trocar os arquivos. Em **Capturar vista**, a imagem PNG da cena atual fica na sessão e acompanha o PDF e BCF. Exporte antes de fechar ou trocar os modelos. CSV, PDF e BCF abrangem a última verificação exibida, incluindo ocorrências resolvidas. Confira o conteúdo antes de compartilhar.
+
+BCF XML 2.1 usa coordenadas do modelo em metros, Z vertical e campo de visão ajustado à faixa de 45 a 60 graus. Para peças com GlobalId inválido, a seleção BCF pode estar incompleta. O enquadramento pode diferir entre visualizadores.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

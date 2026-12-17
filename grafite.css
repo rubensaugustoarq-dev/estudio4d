@@ -1,0 +1,78 @@
+/* Estúdio 4D · Grafite */
+body[data-grafite]{--a:clamp(230px,18vw,310px);--b:clamp(278px,19vw,330px);display:grid;grid-template-columns:var(--a) minmax(0,1fr) var(--b);grid-template-rows:64px minmax(0,1fr) auto;height:100dvh;overflow:hidden;border-top:5px solid #1d1d1f;font-size:13px;accent-color:var(--text)}
+body.closedL{--a:0px}body.closedR{--b:0px}
+#topo,#timeline,#menu,#browser4,#bar4{background:var(--panel)}
+#topo{display:flex;align-items:center;gap:5px;grid-column:1/-1;border-bottom:1px solid var(--line);padding:0 16px;overflow:auto;white-space:nowrap}
+#topo strong{font-size:17px;letter-spacing:-.6px;margin:0 14px 0 5px}
+#topo .logo{margin:0;width:32px;height:32px;border-radius:10px}
+#title{border-left:1px solid var(--line);padding-left:18px;flex:1;font-size:14px}
+#topo button,.cap button,.leaf button,#bar4 button{border:0;background:none;box-shadow:none;flex:none;padding:0 11px;gap:7px;border-radius:10px;font-weight:550}
+#topo button:hover,.cap button:hover,.leaf:hover,#bar4 button:hover{background:var(--hover)}
+body:not(.inicio) #topo .primary,body.inicio #inicio{background:var(--grad);color:var(--on)}
+#tema{margin:0}#openAthis{margin-left:auto}
+#menu,#browser4{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;grid-row:2;order:0}
+#menu{grid-column:3;border:0;border-left:1px solid var(--line)}
+#browser4{grid-column:1;border-right:1px solid var(--line)}
+.closedL #browser4,.closedR #menu,.inicio :is(#browser4,#timeline,#menu,#bar4),#marca,#count,#panel>#rows,#card,.cred{display:none}
+.cap{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 12px 0 18px;font-size:16px;font-weight:660;letter-spacing:-.4px;border-bottom:1px solid var(--line)}
+.cap button{font-size:20px;color:var(--muted)}
+#busca{margin:14px 14px 6px;padding:9px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+#tree4{padding:0 10px 14px;overflow:auto;flex:1}
+#tree4 summary{font-weight:650;cursor:pointer;padding:11px 6px;overflow-wrap:anywhere}
+.leaf{display:flex;align-items:center;border:1px solid transparent;border-radius:9px;padding-left:12px;gap:4px}
+.leaf:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dot)}
+.leaf.chosen{background:var(--hover);border-color:var(--text)}
+.leaf button:first-child{flex:1;min-width:0;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px;font-weight:450}
+.leaf button+button{padding:0 7px;color:var(--muted)}
+.leaf.off{opacity:.52;text-decoration:line-through}
+.leaf svg{width:16px}
+#quant,#todos{margin:6px 15px}
+#browser4 header{display:grid;flex:none;gap:6px;height:auto;padding:12px 14px;border-top:1px solid var(--line)}
+header .esp{display:none}#badge{font-weight:500;color:var(--muted);background:none;text-align:center}
+#panel,#bim{padding:0 16px 20px}
+#info4{padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#classe4{border-radius:7px;padding:4px 8px;background:var(--soft);color:var(--text)}
+#nome4{font-size:19px;line-height:1.25;margin:14px 0}
+#info4 button{flex:1}
+#info4 label,#meta4{display:block;margin:14px 0 6px;color:var(--muted);font-size:12px}
+#fase4{width:100%}#panel select{min-width:0}
+#panel h3,#bim h3{font-size:14px;letter-spacing:0;text-transform:none;color:var(--text)}
+main{grid-column:2;grid-row:2}
+.inicio main{grid-column:1/-1;overflow:auto}
+body:not(.inicio) section{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0;overflow:hidden;flex:1;container-type:size}
+body:not(.inicio) article{border:0;width:min(100%,177.77778cqh);border-radius:0;box-shadow:none;max-width:none;margin:auto}
+#bar4,#tools{display:flex;align-items:center;border-radius:13px;border:1px solid var(--line);box-shadow:var(--shadow)}
+#bar4{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1;padding:4px;gap:4px}
+#modo{border:0;background-color:var(--panel-2);min-width:100px}
+#tools{bottom:14px;right:14px}#tools button{width:35px;height:35px}
+body:not(.inicio) #status{position:absolute;bottom:8px;left:10px;width:calc(100% - 150px);padding:4px 8px;max-height:50px;overflow:auto;border-radius:7px;background:var(--panel);font-size:12px;color:var(--muted)}
+#status:empty{display:none}
+#timeline{grid-column:1/-1;grid-row:3;padding:12px 22px 16px;border-top:1px solid var(--line)}
+#timeline .barra{width:100%;margin:0 0 11px;gap:16px}
+#play{min-width:124px;border-radius:20px}
+#time{min-width:30px;accent-color:var(--text)}
+#timeline #ledger{border:0;padding:0;margin:0;font-size:12px}
+#steps4{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#steps4 button{border-radius:10px;border-top:3px solid var(--dot);padding:10px;justify-content:start;gap:9px;box-shadow:none}
+#steps4 small{color:var(--muted);font-variant-numeric:tabular-nums}
+#steps4 [aria-current]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--text)}
+@media(max-width:1100px){#topo button{padding:0 8px}#topo strong{margin-right:4px}#title{display:none}}
+@media(max-width:980px){
+ body[data-grafite]{grid-template-columns:0 minmax(0,1fr) 0;grid-template-rows:54px minmax(0,1fr) auto}
+ #topo{padding:0 8px}#topo strong{font-size:15px}
+ #browser4,#menu{display:none;position:absolute;top:59px;bottom:0;z-index:4;width:min(90vw,310px);box-shadow:0 8px 35px #0002}
+ body.drawerL:not(.inicio) #browser4,body.drawerR:not(.inicio) #menu{display:flex}
+ #menu{right:0}#browser4{left:0}
+ #timeline{padding:8px}#steps4{gap:5px}#steps4 button{padding:6px;font-size:12px;justify-content:center}#steps4 small{display:none}
+ .inicio section{overflow:auto;flex:1}
+}
+@media(max-width:710px){
+ #steps4{grid-template-columns:repeat(3,1fr)}
+ #topo .logo,#topo strong,#timeline #ledger{display:none}
+ #play{min-width:0;padding:0 10px;font-size:12px}
+ #timeline .barra{gap:6px}
+ body:not(.inicio) #status{width:calc(100% - 16px);left:8px;max-height:27px}
+ #tools{bottom:3px;right:5px}
+ #abrir .line{flex-wrap:wrap}
+}
+@media(max-height:560px){#steps4{display:none}#timeline .barra{margin:0}#timeline{padding:5px}body:not(.inicio) #status{display:none}}

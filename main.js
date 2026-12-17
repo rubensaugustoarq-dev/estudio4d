@@ -1,3 +1,5 @@
+import {grafite} from './grafite'
+let ui
 import {schedule} from './cronograma'
 import {finish} from './acabamentos'
 import * as T from 'three'
@@ -27,7 +29,7 @@ function draw(){
  const usar=emBlocos()
  if(usar!==bloco.ligado){bloco.ligado=usar;sujo||=usar}
  if(usar){
- if(sujo){model.updateMatrixWorld(true);bloco.montar(parts);sujo=false}
+ if(sujo){model.updateMatrixWorld(true);bloco.montar(ui?.filtrar(parts)??parts);sujo=false}
  if(focus){bloco.focar(parts,...par);bloco.tudo()}else{bloco.semFoco();bloco.etapa(etapaAtual)}
  }
  model.visible=!usar
@@ -45,7 +47,8 @@ function seek(){
  restore()
 
  const t=+$('time').value/1000,finished=$('complete').checked,n=projectPlan.frame(finished?1:t)
- etapaAtual=n;parts.forEach(o=>o.visible=o.step<=n)
+ etapaAtual=n;parts.forEach(o=>o.visible=o.step<=n && (!ui||ui.visivel(o)))
+ ui?.etapa(n)
  $('stage').textContent=phases[n]
  $('idx').textContent='Etapa '+n+' de 6'
  $('desc').textContent=['','Preparar a base','Montar a estrutura','Executar as vedações','Instalar portas e janelas','Fechar a cobertura','Finalizar a obra'][n]
@@ -101,7 +104,7 @@ function load(obj,id){
  obj.traverse(o=>{if(o.isMesh)list.push(o)})
  if(!list.length||!Number.isFinite(scale)||scale<=0)throw Error()
  if(model)guardarAjustes()
- sourceFiles=[];clearList()
+ ui?.limpar();sourceFiles=[];clearList()
  if(model){s.remove(model);parts.forEach(o=>{o.geometry.dispose();if(!o.original)o.material.dispose?.()})}
  $('intake').replaceChildren()
  $('json').hidden=!obj.reports
@@ -148,6 +151,7 @@ linhas=[]
  })
  $('rows').append(lista)
  if(id!=='demo')inicio(false)
+ ui?.listar()
  $('count').textContent=parts.length.toLocaleString('pt-BR')+' malhas'+(juntar?' em '+linhas.length.toLocaleString('pt-BR')+' grupos':'')+' · escolha a etapa de entrada'
  $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';seek()
 }
@@ -186,6 +190,7 @@ function restore(){
 }
 const inicio=v=>document.body.classList.toggle('inicio',v)
 function mode(review){
+ if(review)ui?.limpar()
  inicio(false)
  document.body.classList.toggle('review',review)
  $('panel').hidden=review;$('bim').hidden=!review
@@ -330,3 +335,17 @@ $('openAthis').onclick=()=>{
 }
 $('transferIFC').onclick=transfer
 $('closeAthis').onclick=()=>frameBox.close()
+
+if(document.body.hasAttribute('data-grafite')){
+ ui=grafite({get linhas(){return linhas},get demo(){return key==='demo'},phases,projectPlan,
+ redesenhar(){sujo=true;parts.forEach(o=>o.visible=o.step<=etapaAtual&&ui.visivel(o));draw()},
+ selecionar(x,y){
+ const rect=r.domElement.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera({x:(x-rect.left)*2/rect.width-1,y:1-(y-rect.top)*2/rect.height},cam)
+ const hit=ray.intersectObjects(parts.filter(o=>o.visible),false)[0]
+ return hit&&linhas.find(l=>l.itens.includes(hit.object))
+ }})
+ ui.listar()
+ $('girar').checked=false
+ $('home').click()
+}

@@ -26,3 +26,8 @@ test('ações por grupo, seleção vazia e restauração parcial',()=>{
  aplicar(h,lista,pesquisar(lista,'xyz2'),'mostrar')
  assert.deepEqual([...h],['0-0'])
 })
+test('tipo A não corresponde a Sem tipo ou Tipo B com Arquitetura',()=>{
+ const lista=indexar(['Tipo A',null,'Tipo B'].map((tipo,i)=>({...pecas[i],dados:{tipo}})),new Map([[0,'Arquitetura'],[1,'Arquitetura']]))
+ assert.equal(pesquisar(lista,'arquitetura tipo A').length,1)
+ assert.equal(pesquisar(lista,'arquitetura "tipo a"').length,1)
+})

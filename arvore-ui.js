@@ -17,7 +17,7 @@ export function arvore({ocultos,mudar,disponivel,isolado,liberar}){
  function contar(){
    if(painel.hidden)return
    const n=resultados.reduce((s,x)=>s+Number(visivel(x)),0)
-   $('contagemIFC').textContent=resultados.length+' de '+lista.length+' elementos · '+n+' visíveis no filtro'
+   $('contagemIFC').textContent=resultados.length+' de '+lista.length+' elementos · '+n+(n===1?' visível no filtro':' visíveis no filtro')
    $('isolarBusca').disabled=!resultados.length
    $('restaurarIFC').disabled=!ocultos.size&&!isolado()
    for(const el of ramos.querySelectorAll('.ramoIFC')){

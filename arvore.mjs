@@ -5,14 +5,14 @@ export function indexar(parts,disciplinas){
    if(unicos.has(o.item))continue
    const caminho=[disciplinas.get(o.source)||'Sem disciplina',o.ifcFile,
      o.place||'Sem pavimento',o.ifcClass,o.dados?.tipo||'Sem tipo']
-   const busca=normalizar([...caminho,o.ifcName,o.guid,o.dados?.tag,'#'+o.dados?.expressID].join(' '))
+   const busca=normalizar([...caminho.slice(0,4),o.dados?.tipo,o.ifcName,o.guid,o.dados?.tag,'#'+o.dados?.expressID].join(' '))
    unicos.set(o.item,{id:o.item,fonte:o.source,caminho,busca})
  }
  return [...unicos.values()]
 }
 export function pesquisar(lista,termo){
- const palavras=normalizar(termo).split(/\s+/).filter(Boolean)
- return palavras.length?lista.filter(x=>palavras.every(p=>x.busca.includes(p))):lista
+ const palavras=normalizar(termo).match(/"[^"]+"|\S+/g)?.map(p=>p.replace(/^"|"$/g,''))||[]
+ return palavras.length?lista.filter(x=>palavras.every(p=>p.length===1?x.busca.split(/\s+/).includes(p):x.busca.includes(p))):lista
 }
 export function agrupar(lista,nivel){
  const mapa=new Map()

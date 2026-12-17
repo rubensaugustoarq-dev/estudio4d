@@ -66,3 +66,25 @@
 #editarLab input{width:58%}
 @media(min-width:931px){.labGrid{grid-template-columns:242px minmax(0,1fr) 278px}.labParams,.labLib{max-height:min(77dvh,650px);overflow:auto}.labParams{padding:14px 16px}.labParams label{margin-bottom:7px}.labTarget{margin-top:6px;padding-top:6px}}
 @media(max-width:930px){.labLib{min-width:0}#catalogo img{height:50px}}
+
+#ifcRever,#ifcModelo{width:100%;margin-top:10px;min-height:39px;white-space:normal}
+#ifcLab{width:min(810px,95vw);padding:20px;overflow:auto}
+#ifcLab[open]{display:flex;flex-direction:column;gap:12px}
+#ifcLab h2,#ifcResumo{margin:0}
+#ifcLab small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.ifcTopo,.ifcBusca,.ifcRodape,.ifcLinha{display:flex;align-items:center;gap:12px}
+.ifcTopo{justify-content:space-between}
+#ifcFechar{font-size:21px}
+#ifcFiltro,.ifcLinha>div,#ifcQtd{flex:1;min-width:0}
+#ifcGrupos{min-height:90px;max-height:46vh;overflow:auto;border-block:1px solid var(--line)}
+.ifcLinha{padding:12px 4px;overflow-wrap:anywhere}
+.ifcLinha+.ifcLinha{border-top:1px solid var(--line)}
+.ifcLinha select{width:205px;min-width:0;text-overflow:ellipsis}
+.ifcLinha span{border-radius:7px;width:26px;height:26px;border:1px solid var(--line);flex:none}
+#ifcLab .ifcAtiva small:last-child{color:var(--text);font-weight:600}
+#ifcLab label{display:flex;align-items:center;gap:6px}
+@media(max-width:620px){
+ #ifcLab{padding:14px}.ifcLinha,.ifcRodape{flex-wrap:wrap;gap:7px}
+ .ifcLinha>div,#ifcQtd{flex-basis:100%}.ifcLinha select{flex:1}
+ .ifcRodape button{flex:1;min-height:40px;padding:4px 6px}
+}

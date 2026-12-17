@@ -1,3 +1,4 @@
+import {indiceAcabamentos} from './ifc-materiais'
 import {metadata,preflight} from './intake'
 import * as T from 'three'
 import {IfcAPI} from 'web-ifc'
@@ -20,6 +21,7 @@ export async function readIFC(files){
  const before=root.children.length
  try{
  const {info,spaces}=metadata(api,id,f,schemas[i])
+ const acabamento=indiceAcabamentos(api,id,info.avisos)
  const seen=new Set()
  let bad=0,dups=0
  api.StreamAllMeshes(id,m=>{
@@ -39,6 +41,7 @@ export async function readIFC(files){
  geo.computeVertexNormals()
  const c=p.color,o=new T.Mesh(geo,new T.MeshStandardMaterial({color:new T.Color(c.x,c.y,c.z),side:T.DoubleSide}))
  o.applyMatrix4(new T.Matrix4().fromArray(p.flatTransformation))
+ o.acabamento=acabamento(m.expressID);o.arquivo=f.name
  o.ifcClass=type;o.source=i;o.item=i+'-'+m.expressID
  o.name=f.name+' · '+type+' #'+m.expressID+' '+(line.Name?.value||'')
  o.guid=line.GlobalId?.value

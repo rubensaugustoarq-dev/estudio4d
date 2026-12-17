@@ -257,3 +257,5 @@ export function laboratorio({similares,alvo,render,pesado}){
  tamanho();escolher(linha.itens[0].material.userData?.amostra||preset('wood'))
  }
 }
+
+export {aplicar,preset,dados}

@@ -154,7 +154,20 @@ async function run(){
  await p.setViewportSize({width:1280,height:800})
  await p.setInputFiles('#file',{name:'projeto.ifc',mimeType:'application/octet-stream',buffer:modelo([[1,0],[2,3],[3,6]])})
  await p.waitForSelector('body.review')
- await click('#home')
+ await click('#ifcRever')
+ await p.waitForSelector('.ifcLinha')
+ assert.match(await p.textContent('#ifcResumo'),/1 com material/)
+ const concreto=p.locator('.ifcLinha').filter({hasText:'Concreto'}).locator('select')
+ assert.equal(await concreto.inputValue(),'stone')
+ assert.equal(await p.locator('.ifcLinha').filter({hasText:'Sem material'}).locator('select').inputValue(),'')
+ await p.check('#ifcLembrar')
+ await concreto.selectOption('plaster')
+ await click('#ifcAplicar')
+ await p.waitForSelector('body:not(.review)')
+ await click('#ifcModelo')
+ await p.waitForSelector('.ifcLinha')
+ assert.equal(await concreto.inputValue(),'plaster')
+ await click('#ifcUndo')
  assert.equal(await p.locator('.leaf').count(),3)
  await click('#solo');await click('#todos')
  await p.selectOption('#modo','sketch')
@@ -162,6 +175,28 @@ async function run(){
  await click('#abrirPBR');assert.equal(await p.inputValue('#filtrarLab'),'Todos');await click('[data-pbr=stone]');await click('#usarPBR')
  assert.equal(await p.inputValue('#modo'),'real')
  await click('#abrirPBR');await click('#originalPBR')
+ const extra=modelo([[1,0],[2,3],[3,6]]).toString().replace('(#27),#109','(#23),#109').replace('#20=IFCCARTESIANPOINT',`
+#120=IFCMATERIAL('Freijo',$,$);
+#121=IFCRELASSOCIATESMATERIAL('0000000000000000000121',$,$,$,(#109),#120);
+#122=IFCMATERIALLAYER(#103,0.12,$,$,$,$,$);
+#123=IFCMATERIALLAYER(#120,0.02,$,$,$,$,$);
+#124=IFCMATERIALLAYERSET((#122,#123),'Composto',$);
+#125=IFCMATERIALLAYERSETUSAGE(#124,.AXIS2.,.POSITIVE.,0.,$);
+#126=IFCRELASSOCIATESMATERIAL('0000000000000000000126',$,$,$,(#31),#125);
+#20=IFCCARTESIANPOINT`)
+ await p.setInputFiles('#file',{name:'camadas.ifc',mimeType:'application/octet-stream',buffer:Buffer.from(extra)})
+ await p.waitForSelector('body.review')
+ await click('#ifcRever')
+ await p.waitForSelector('.ifcLinha')
+ const linha=t=>p.locator('.ifcLinha').filter({hasText:t}).locator('select')
+ assert.equal(await linha('Tipo').inputValue(),'wood')
+ assert.equal(await linha('Composto').inputValue(),'')
+ assert.equal(await linha('Preferência local').inputValue(),'plaster')
+ await p.setViewportSize({width:390,height:844})
+ assert.ok(await p.locator('#ifcLab').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+ await click('#ifcLimpar')
+ assert.ok(await p.isDisabled('#ifcAplicar'))
+ await click('#ifcFechar')
  assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

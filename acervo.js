@@ -160,3 +160,5 @@ export function biblioteca({ler,escolher,mini}){
  filtro()
  return sincronizar
 }
+
+export {operar,decodificar}

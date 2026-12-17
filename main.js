@@ -1,3 +1,5 @@
+import {associacoes} from './revisar-ifc'
+let atualizarAssociacoes
 import {blocos} from './blocos'
 let ambiente3d
 import {casa,laboratorio} from './materiais'
@@ -158,7 +160,7 @@ linhas=[]
  $('rows').append(lista)
  if(id!=='demo')inicio(false)
  $('count').textContent=parts.length.toLocaleString('pt-BR')+' malhas'+(juntar?' em '+linhas.length.toLocaleString('pt-BR')+' grupos':'')+' · escolha a etapa de entrada'
- $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';ui?.listar();seek()
+ $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';ui?.listar();atualizarAssociacoes?.();seek()
 }
 const demo=new T.Group()
 function block(name,k,color,x,y,z,w,h,l){
@@ -366,6 +368,11 @@ if(document.body.hasAttribute('data-grafite')){
  msg('Material atualizado · '+ui.alvo().nome+' · Alteração local desta sessão')
  }})
  if(pbr)ambiente3d=blocos({s,cam,draw,msg,pesado:()=>parts.length>PESADO,escala:()=>model.scale.x,modo:()=>{$('modo').value='real';sujo=true;draw()}})
+ if(pbr)atualizarAssociacoes=associacoes({
+ partes:()=>parts,pesado:()=>parts.length>PESADO,
+ preparar:()=>{if(document.body.classList.contains('review'))mode(false);else restore()},
+ finalizar:t=>{$('modo').value='real';sujo=true;draw();msg(t)}
+ })
  ui.listar()
  $('girar').checked=false
  $('home').click()

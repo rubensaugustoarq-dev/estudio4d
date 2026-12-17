@@ -16,8 +16,13 @@ A verificação de interferências é uma triagem geométrica. Confirme cada oco
 ## Cópia do planejamento 5D
 Em Planejamento 5D, use **Salvar plano 5D** para baixar o JSON. Em outro computador ou revisão, abra o modelo, escolha **Carregar plano 5D** e confirme a troca. O arquivo contém início, dias e custos das seis etapas e vínculo com a reprodução. Não inclui geometria, câmera nem atribuições de peças. Guarde a cópia junto ao projeto, fora do repositório.
 
+## Projeto IFC portátil (.e4d)
+Após compilar esta versão, abra os IFCs, entre em **Modelo 4D** e clique em **Salvar .e4d**. Guarde o arquivo junto com os IFCs. Para transferir os ajustes, abra a revisão de destino e use **Aplicar .e4d**. Confira a contagem antes de confirmar e faça uma cópia do destino primeiro.
+
+O arquivo JSON (até 32 MiB) inclui nomes dos IFCs, cronograma, preços, vistas inicial e final, luz, percurso, duração e etapas por GlobalId e classe IFC. Não contém geometria, resultados da revisão ou pranchas. Mantenha-o fora do repositório. GLB e demonstração usam apenas a cópia 5D. IDs inválidos, repetidos entre elementos ou com etapas divergentes são ignorados. A correspondência não verifica mudanças na geometria. Os ajustes antigos salvos por posição ainda usam a recuperação anterior até a próxima alteração.
+
 ## Desenvolver
-Teste com `node --test plano.test.cjs`. O navegador carrega `plano.js` diretamente, sem compilação.
+Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.
 
 Não coloque IFCs, ajustes nem dados de clientes neste repositório.

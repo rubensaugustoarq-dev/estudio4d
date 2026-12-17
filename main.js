@@ -1,3 +1,4 @@
+import {vinculos,preparar,validarProjeto,limite} from './projeto.mjs'
 import {schedule} from './cronograma'
 import {finish} from './acabamentos'
 import * as T from 'three'
@@ -67,7 +68,7 @@ const AJ='ajustes4d'
 let igual='',espera
 const nomeModelo=()=>key.split(';').map(x=>x.split('|')[0]).join(' + ')
 const lerAjustes=()=>{try{return JSON.parse(localStorage.getItem(AJ))||{}}catch{return {}}}
-const ajustes=()=>({key,A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,light:$('grade').value,steps:parts.map(o=>o.step),seconds:$('sec').value})
+const ajustes=()=>({key,A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,light:$('grade').value,...(parts[0].item!=null?{elementos:vinculos(parts)}:{steps:parts.map(o=>o.step)}),seconds:$('sec').value})
 function guardarAjustes(){
  clearTimeout(espera)
  if(!parts||key==='demo'||playing)return
@@ -83,10 +84,13 @@ function recuperarAjustes(){
  if(q){
  // prazos, custos e luz valem para qualquer revisão do arquivo; câmera e etapas por peça só para o mesmo arquivo
  $('complete').checked=!!q.finished;$('grade').value=q.light||'day';$('grade').onchange();$('route').value=q.route||'custom';$('sec').value=q.seconds||12
- if(q.key===key&&q.steps?.length===parts.length){
+ if(parts[0].item!=null && q.elementos){
+ aplicarEtapas(preparar(parts,q.elementos).steps)
+ if(q.key===key){A=q.A;B=q.B}
+ }else if(q.key===key && q.steps?.length===parts.length){
+ // Compatibilidade com os dados anteriores e com GLB.
  A=q.A;B=q.B
- parts.forEach((o,i)=>o.step=q.steps[i]);sujo=true
- for(const l of linhas)l.sel.selectedIndex=l.row.dataset.k=l.itens[0].step
+ aplicarEtapas(q.steps)
  }
  projectPlan.read(q.plan5)
  }
@@ -121,6 +125,7 @@ function load(obj,id){
  $('cross').disabled=!ifc||!list.some(o=>o.source>0)
  $('cross').checked=!$('cross').disabled
  $('green').checked=id==='demo'
+ $('projetoIFC').hidden=!ifc
  $('title').textContent=id==='demo'?'Casa Alameda':id.split('|')[0]
  list.forEach(o=>o.castShadow=o.receiveShadow=true)
  model=new T.Group();model.add(obj);model.scale.setScalar(scale)
@@ -143,7 +148,7 @@ linhas=[]
  phases.forEach(p=>sel.add(new Option(p,p)))
  sel.selectedIndex=o.step??0;for(const x of itens)x.step=sel.selectedIndex
  row.dataset.k=o.step
- sel.onchange=()=>{for(const x of itens)x.step=sel.selectedIndex;row.dataset.k=sel.selectedIndex;sujo=true;seek()}
+ sel.onchange=()=>{sel.title="";for(const x of itens)x.step=sel.selectedIndex;row.dataset.k=sel.selectedIndex;sujo=true;seek()}
  row.append(sel);lista.append(row);linhas.push({sel,row,itens})
  })
  $('rows').append(lista)
@@ -244,6 +249,7 @@ for(let i=0;i<5;i++)block('Caixilho '+i,4,0x213546,-.7+i*.85,1.65,2.09,.055,2.44
 for(let i=0;i<3;i++)block('Vidro lateral '+i,4,0x548894,3.03,1.66,-1.28+i*1.16,.09,2.3,1.09)
 for(let i=0;i<26;i++)block('Friso da cobertura '+i,5,0x40555c,-3.65+i*.29,3.46,0,.032,.044,5.44)
 try{$('modo').value=localStorage.getItem('modo4d')==='sketch'?'sketch':'real'}catch{}
+$('count').insertAdjacentHTML('beforebegin','<div id="projetoIFC" hidden><div class="line"><button id="salvarE4D">Salvar .e4d</button><button id="lerE4D">Aplicar .e4d</button></div><input hidden id="arquivoE4D" type="file" accept=".e4d"><small>Guarde os IFCs junto ao projeto.</small></div>')
 load(demo,'demo');mode(false);inicio(true)
 $('inicio').onclick=()=>{mode(false);inicio(true);msg('')}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$(b.dataset.ir).click())
@@ -330,3 +336,53 @@ $('openAthis').onclick=()=>{
 }
 $('transferIFC').onclick=transfer
 $('closeAthis').onclick=()=>frameBox.close()
+
+function aplicarEtapas(steps){
+ parts.forEach((o,i)=>o.step=steps[i])
+ sujo=true
+ for(const {sel,row,itens} of linhas){
+   const k=itens[0].step, misto=itens.some(o=>o.step!==k)
+   sel.selectedIndex=misto?-1:k
+   sel.title=misto?'Etapas diferentes. Selecionar altera todo o grupo.':''
+   row.dataset.k=misto?'':k
+ }
+}
+$('salvarE4D').onclick=()=>{
+ if(!sourceFiles.length || playing)return
+ try{
+   const elementos=vinculos(parts)
+   if(!elementos.length)throw Error('Nenhum GlobalId IFC válido e inequívoco para salvar.')
+   const p=validarProjeto({formato:'estudio4d',versao:1,modelos:sourceFiles.map(f=>f.name),
+     A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,
+     light:$('grade').value,seconds:Number($('sec').value),elementos})
+   const file=new Blob([JSON.stringify(p)],{type:'application/json'})
+   if(file.size>limite)throw Error('Projeto acima de 32 MiB.')
+   const omitidas=preparar(parts,elementos).mantidas
+   if(omitidas && !confirm(omitidas+' malhas sem identificação única ou com etapas divergentes ficarão fora da cópia. Continuar?'))return
+   download(file,sourceFiles[0].name.replace(/\.ifc$/i,'.e4d'))
+   msg('Cópia solicitada com '+elementos.length+' elementos. Guarde os IFCs em separado.')
+ }catch(err){msg(err.message)}
+}
+$('lerE4D').onclick=()=>$('arquivoE4D').click()
+$('arquivoE4D').onchange=async e=>{
+ const file=e.target.files[0], original=parts
+ e.target.value=''
+ if(!file || !sourceFiles.length || playing)return
+ try{
+   if(file.size>limite)throw Error('Projeto acima de 32 MiB.')
+   const p=validarProjeto(JSON.parse(await file.text()))
+   if(original!==parts || playing)throw Error('Modelo ou reprodução mudou. Tente novamente.')
+   const r=preparar(parts,p.elementos)
+   if(!r.coincidem)throw Error('Nenhum GlobalId compatível. Projeto preservado.')
+   if(!confirm('Origem: '+p.modelos.join(', ').slice(0,300)+'\nDestino: '+sourceFiles.map(f=>f.name).join(', ').slice(0,300)+
+     '\n'+r.coincidem+' elementos compatíveis. '+r.ausentes+' vínculos sem correspondência. '+
+     r.mantidas+' malhas manterão suas etapas.\nSubstituir cronograma, custos, câmera, iluminação e etapas correspondentes?'))return
+   aplicarEtapas(r.steps)
+   A=p.A;B=p.B
+   $('route').value=p.route;$('sec').value=p.seconds;$('complete').checked=p.finished
+   $('grade').value=p.light;$('grade').onchange()
+   projectPlan.read(p.plan5)
+   guardarAjustes()
+   msg('Projeto aplicado a '+r.coincidem+' elementos. Confira o cronograma e o enquadramento.')
+ }catch(err){msg(err instanceof SyntaxError?'Arquivo .e4d ilegível.':err.message)}
+}

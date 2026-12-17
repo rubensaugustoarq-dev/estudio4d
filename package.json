@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test plano.test.cjs projeto.test.mjs revisao.test.mjs arvore.test.mjs metrica.test.mjs limites.test.mjs",
+    "test": "node --test plano.test.cjs projeto.test.mjs revisao.test.mjs arvore.test.mjs metrica.test.mjs limites.test.mjs qto.test.mjs",
     "build": "esbuild main.js --bundle --minify --loader:.wasm=dataurl --loader:.html=text --outfile=studio.js && node build-agrama.cjs"
   },
   "keywords": [],

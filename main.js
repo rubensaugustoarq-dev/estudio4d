@@ -1,3 +1,4 @@
+import {quantitativos} from './quantitativos'
 import {caixaCorte} from './corte'
 import {medidor} from './medidor'
 import {inspetor} from './inspetor'
@@ -157,6 +158,7 @@ function load(obj,id){
  const ifc=list[0].item!=null
  regua.iniciar(ifc)
  ficha.iniciar(ifc,list)
+ $('abrirQto').hidden=!ifc
  $('rvEntrada').hidden=!ifc
  $('rvStatus').textContent=''
  $('scan').disabled=!ifc
@@ -292,6 +294,7 @@ for(let i=0;i<3;i++)block('Vidro lateral '+i,4,0x548894,3.03,1.66,-1.28+i*1.16,.
 for(let i=0;i<26;i++)block('Friso da cobertura '+i,5,0x40555c,-3.65+i*.29,3.46,0,.032,.044,5.44)
 try{$('modo').value=localStorage.getItem('modo4d')==='sketch'?'sketch':'real'}catch{}
 $('count').insertAdjacentHTML('beforebegin','<div id="projetoIFC" hidden><div class="line"><button id="salvarE4D">Salvar .e4d</button><button id="lerE4D">Aplicar .e4d</button></div><input hidden id="arquivoE4D" type="file" accept=".e4d"><small>Guarde os IFCs junto ao projeto.</small></div>')
+quantitativos(()=>parts,download)
 revisao(()=>parts,download)
 load(demo,'demo');mode(false);inicio(true)
 $('inicio').onclick=()=>{mode(false);inicio(true);msg('')}

@@ -46,6 +46,13 @@ Em Revisão BIM, abra **Caixa de corte**. Use **Horizontal a 50%** para remover 
 
 A ferramenta recorta a superfície sem criar tampas nem novos vértices. Para medir nas faces expostas, clique sobre a malha remanescente. Ajustar o corte limpa as cotas. A visualização é temporária e termina ao sair do módulo, iniciar reprodução, abrir outro modelo ou verificar interferências. O comparador de revisões e a verificação geométrica usam os modelos completos.
 
+## Quantitativos IFC
+Na Revisão BIM, escolha **Quantitativos IFC**. Filtre por classe ou termo e agrupe por arquivo, tipo, pavimento ou conjunto de materiais. O levantamento considera todos os elementos com malhas importadas, inclusive os ocultos. A contagem é por arquivo e Express ID. Verifique arquivos sobrepostos. A mesma peça composta não é rateada entre camadas.
+
+Os totais separam classe, conjunto e campo de quantidade. Não some campos brutos com líquidos. Medidas de instância em unidades SI reconhecidas são convertidas para m, m², m³ e kg. Contagens simples ficam em unidades. Não há estimativas geométricas ou propagação de medidas de tipo. Pendências incluem peças sem quantidades suportadas, conflitos e unidades não identificadas. Confira a cobertura de cada campo e os avisos de importação.
+
+**Resumo CSV** contém uma linha de contagem por grupo e linhas de medidas. **Elementos CSV** contém uma linha por campo com arquivo, Express ID, GlobalId e valores originais. Filtrar a janela afeta ambas as exportações. Os CSV usam UTF-8, separador ponto e vírgula e vírgula decimal.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

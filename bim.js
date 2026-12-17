@@ -20,7 +20,7 @@ export async function readIFC(files,detalhar=true){
  if(id<0)throw Error(f.name)
  const before=root.children.length
  try{
- const {info,spaces}=metadata(api,id,f,schemas[i])
+ const {info,spaces,unidades}=metadata(api,id,f,schemas[i])
  const seen=new Set(),elementos=new Map()
  let bad=0,dups=0
  api.StreamAllMeshes(id,m=>{
@@ -44,7 +44,7 @@ export async function readIFC(files,detalhar=true){
    if(!elementos.has(m.expressID))elementos.set(m.expressID,{
      expressID:m.expressID,tipo:line.ObjectType?.value,tag:line.Tag?.value,
      altura:line.OverallHeight?.value,largura:line.OverallWidth?.value,
-     unidade:info.unidade,grupos:[],materiais:[]
+     unidade:info.unidade,unidades,instancia:[],grupos:[],materiais:[]
    })
    o.dados=elementos.get(m.expressID)
  }

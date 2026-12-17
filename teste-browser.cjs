@@ -13,7 +13,9 @@ DATA;
 #2=IFCAXIS2PLACEMENT3D(#1,$,$);
 #3=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#2,$);
 #4=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
-#5=IFCUNITASSIGNMENT((#4));
+#12=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#13=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
+#5=IFCUNITASSIGNMENT((#4,#12,#13));
 #6=IFCPROJECT('0000000000000000000099',$,'Teste',$,$,$,$,(#3),#5);
 #7=IFCDIRECTION((0.,0.,1.));
 #8=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,1.,1.);
@@ -200,6 +202,26 @@ async function run(){
  await conferir('6 de 6 elementos · 6 visíveis no filtro')
  assert.deepEqual(await plano(),antes)
  console.log('Árvore IFC validada com dois modelos')
+ await page.click('#abrirQto')
+ const tot=()=>page.locator('#qTotais').textContent()
+ const lista=()=>page.locator('#qLista').innerText()
+ console.log('QTO',await tot(),await lista())
+ assert.equal(await tot(),'6 elementos · 1 grupo · 4 com pendência')
+ assert.ok((await lista()).includes('5 m²')&&(await lista()).includes('2,5 m³'))
+ await page.selectOption('#qGrupo','arquivo')
+ assert.ok((await tot()).includes('2 grupos'))
+ await page.fill('#qBusca','ARQ.ifc')
+ await page.getByText('3 elementos · 1 grupo · 2 com pendência',{exact:true}).waitFor()
+ for(const id of ['qResumo','qDetalhe']){
+   const [d]=await Promise.all([page.waitForEvent('download'),page.click('#'+id)])
+   const csv=require('node:fs').readFileSync(await d.path(),'utf8')
+   assert.ok(csv.includes('ARQ.ifc')&&!csv.includes('EST.ifc')&&csv.includes('NetSideArea'))
+   if(id==='qDetalhe')assert.ok(csv.includes('0000000000000000000002')&&csv.includes('Sem quantitativos'))
+ }
+ await page.check('#qPend')
+ assert.ok((await tot()).startsWith('2 elementos'))
+ await page.click('#qFechar')
+ assert.deepEqual(await plano(),antes)
  const mm=modelo([[1,0],[2,3000],[3,6000]]).toString().replace('$,.METRE.','.MILLI.,.METRE.').replace('$,1.,1.);','$,1000.,1000.);').replace('#7,2.);','#7,2000.);')
  await page.setInputFiles('#file',{name:'milimetros.ifc',mimeType:'application/octet-stream',buffer:Buffer.from(mm)})
  await page.getByText('milimetros.ifc',{exact:true}).first().waitFor({state:'attached'})

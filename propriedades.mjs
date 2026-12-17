@@ -1,3 +1,4 @@
+import {unidadeQto} from './intake'
 // Lê apenas os vínculos necessários antes de CloseModel. Blocos comuns são compartilhados.
 export function propriedades(api,id,codigos,elementos){
  const ler=n=>api.GetLine(id,n)
@@ -17,16 +18,18 @@ export function propriedades(api,id,codigos,elementos){
  function grupo(ref){
    const n=ref.value
    if(grupos.has(n))return grupos.get(n)
-   const p=ler(n),campos=[]
+   const p=ler(n),campos=[],qtos=[]
    for(const a of p?.HasProperties||p?.Quantities||[]){
      const x=ler(a.value)
      if(!x)continue
      const chave=['NominalValue','LengthValue','AreaValue','VolumeValue','CountValue','WeightValue','TimeValue','NumberValue'].find(k=>x[k]!=null)
      const raw=chave?valor(x[chave]):(x.EnumerationValues||x.ListValues)?.map(valor).join(', ')
      if(raw==null||typeof raw==='object')continue
+     if(p.Quantities&&chave)qtos.push({id:a.value,nome:nome(x)||chave,chave,raw,
+       unidade:x.Unit?.value?unidadeQto(ler(x.Unit.value)):null})
      campos.push([nome(x)||chave,String(raw),unidade(x.Unit)])
    }
-   const result={nome:nome(p)||'Propriedades IFC',campos}
+   const result={nome:nome(p)||'Propriedades IFC',campos,qtos}
    grupos.set(n,result)
    return result
  }
@@ -66,7 +69,11 @@ export function propriedades(api,id,codigos,elementos){
    if(!p)return
    for(const ref of r.RelatedObjects||[]){
      const d=elementos.get(ref.value)
-     if(d)d.grupos.push(...(Array.isArray(p)?p:[p]).map(grupo))
+     if(d){
+       const blocos=(Array.isArray(p)?p:[p]).map(grupo)
+       d.grupos.push(...blocos)
+       d.instancia.push(...blocos.filter(g=>g.qtos.length))
+     }
    }
  })
 }

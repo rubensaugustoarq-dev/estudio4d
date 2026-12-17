@@ -105,3 +105,15 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 #corteEixos output{flex:1;font-size:12px;font-variant-numeric:tabular-nums}
 #corteEixos label{display:flex;align-items:center;gap:8px;font-size:12px}
 #corteEixos input[type=range]{flex:1;width:0;min-width:0;cursor:pointer;accent-color:var(--c-blue)}
+
+#abrirQto{width:100%;margin:12px 0}
+#qto{width:min(1000px,96vw);font-variant-numeric:tabular-nums}
+#tituloQto{margin-right:auto;font-size:18px}
+#qBusca{flex:1;min-width:175px}
+#qLista{overflow:auto;max-height:48vh}
+#qLista>div{padding:14px;margin:0 0 10px;background:var(--soft);border-radius:12px;overflow-wrap:anywhere}
+#qLista>div>span,#qLista>div>small{display:block;margin:5px 0;color:var(--muted)}
+#qLista>div>div{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto minmax(100px,auto);align-items:center;gap:12px;padding:8px 0}
+#qLista b{text-align:right}
+#qAviso{color:var(--c-orange)}
+@media(max-width:650px){#qLista>div>div{grid-template-columns:1fr auto}#qLista>div>div span{grid-column:1/-1}}

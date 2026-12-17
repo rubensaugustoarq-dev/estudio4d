@@ -1,4 +1,7 @@
-import {IFCPROJECT,IFCMAPCONVERSION,IFCBUILDINGSTOREY,IFCRELCONTAINEDINSPATIALSTRUCTURE} from 'web-ifc'
+import {IFCSIUNIT,IFCPROJECT,IFCMAPCONVERSION,IFCBUILDINGSTOREY,IFCRELCONTAINEDINSPATIALSTRUCTURE} from 'web-ifc'
+export function unidadeQto(u){
+ return {tipo:u?.UnitType?.value,nome:u?.Name?.value,prefixo:u?.Prefix?.value||'',si:u?.type===IFCSIUNIT}
+}
 export async function preflight(f){
  const fail=why=>{throw Error(f.name+' — '+why)}
  if(!f.size)fail('Arquivo vazio.')
@@ -16,7 +19,9 @@ export function metadata(api,id,f,schema){
  if(projects.length!==1)throw Error(f.name+' — esperado um IfcProject, encontrados '+projects.length)
  const project=line(projects[0]),warnings=[]
  const assignment=project.UnitsInContext?.value
- const lengths=(assignment?line(assignment)?.Units||[]:[]).map(x=>line(x.value)).filter(u=>u?.UnitType?.value==='LENGTHUNIT')
+ const todas=(assignment?line(assignment)?.Units||[]:[]).map(x=>line(x.value))
+ const unidades=todas.map(unidadeQto)
+ const lengths=todas.filter(u=>u?.UnitType?.value==='LENGTHUNIT')
  const u=lengths[0],unit=(u?.Prefix?.value||'')+(u?.Name?.value||'')
  if(lengths.length!==1||!unit)warnings.push('Unidade de comprimento ausente ou ambígua.')
  else if(!['METRE','MILLIMETRE','CENTIMETRE'].includes(unit))warnings.push('Confirme a escala desta unidade no modelo de origem.')
@@ -32,5 +37,5 @@ export function metadata(api,id,f,schema){
  for(const item of rel.RelatedElements||[])spaces.set(item.value,place)
  }
  const info={arquivo:f.name,esquema:schema,projeto:project.Name?.value||'Sem nome',unidade:unit||'Não identificada',pavimentos:floors,niveis,elementos:0,malhas:0,classes:{},avisos:warnings}
- return {info,spaces}
+ return {info,spaces,unidades}
 }

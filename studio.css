@@ -51,3 +51,11 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 #quadro{padding:0;width:98vw;height:97vh;max-width:none;max-height:none;overflow:hidden}#quadro>.line{padding:10px 18px;height:56px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}#quadro iframe{width:100%;height:calc(100% - 56px);border:0;display:block}
 @media(max-width:940px){body{display:flex;flex-direction:column;height:auto;overflow:auto;--alt:100vw}#trilho{position:sticky;top:0;flex-direction:row;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.logo{margin:0 8px 0 0}#trilho button{flex:none}#trilho button:before,#trilho button:after{display:none!important}#tema{margin:0 0 0 auto}#menu{order:3;border:0;border-top:1px solid var(--line)}#marca{display:none}header{height:auto;flex-wrap:wrap;padding:10px 14px}section{overflow:visible;padding:14px;flex:none}#card{transform:scale(.8);transform-origin:top left;left:10px;top:10px}#tasks>div{min-width:720px}}
 #panel .line #route{flex:1.7}.line>label:not(.btn){display:inline-flex;align-items:center;gap:8px}
+
+#rv{width:min(1100px,96vw)}
+#rv .line{flex-wrap:wrap}
+#rvNomes{overflow-wrap:anywhere}
+#rvFiltros button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#rvCena{height:clamp(240px,50vh,650px);margin:12px 0;border-radius:12px;overflow:hidden}
+#rvCena canvas{display:block;width:100%;height:100%}
+#rvEntrada{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}

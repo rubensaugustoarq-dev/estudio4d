@@ -1,5 +1,5 @@
 // Estúdio 4D: guarda o programa para abrir sem internet. Não guarda IFC nem dados de projeto.
-const CACHE='estudio4d-v7'
+const CACHE='estudio4d-v8'
 const FILES=['./','./index.html','./studio.js','./studio.css','./pasta.js','./plano.js','./Diagrama-ATHIS.html','./manifest.json','./icon.svg']
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()})
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('estudio4d-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()})

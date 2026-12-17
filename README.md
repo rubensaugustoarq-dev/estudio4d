@@ -21,6 +21,11 @@ Após compilar esta versão, abra os IFCs, entre em **Modelo 4D** e clique em **
 
 O arquivo JSON (até 32 MiB) inclui nomes dos IFCs, cronograma, preços, vistas inicial e final, luz, percurso, duração e etapas por GlobalId e classe IFC. Não contém geometria, resultados da revisão ou pranchas. Mantenha-o fora do repositório. GLB e demonstração usam apenas a cópia 5D. IDs inválidos, repetidos entre elementos ou com etapas divergentes são ignorados. A correspondência não verifica mudanças na geometria. Os ajustes antigos salvos por posição ainda usam a recuperação anterior até a próxima alteração.
 
+## Revisões IFC
+Abra primeiro a revisão atual. Em **Revisão BIM**, selecione **Selecionar revisão anterior** e escolha todos os IFCs equivalentes da mesma origem. Filtre a cena pelas categorias. O CSV inclui todas as categorias, mesmo as ocultas.
+
+A comparação reúne as malhas de cada elemento e vincula GlobalIds únicos. Repetidos ou inválidos são contados separadamente por revisão. Verifica classe, nome, pavimento e assinatura dos triângulos com vértices arredondados em milímetros. Alterações de triangulação ou origem podem aparecer como mudança. Não verifica todos os parâmetros IFC. IDs recriados podem aparecer como remoção e adição. A vista usa as peças atuais e sobrepõe as removidas da versão anterior. Confira as diferenças com o projetista.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

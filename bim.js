@@ -39,6 +39,7 @@ export async function readIFC(files){
  geo.computeVertexNormals()
  const c=p.color,o=new T.Mesh(geo,new T.MeshStandardMaterial({color:new T.Color(c.x,c.y,c.z),side:T.DoubleSide}))
  o.applyMatrix4(new T.Matrix4().fromArray(p.flatTransformation))
+ o.ifcName=line.Name?.value||'';o.ifcFile=f.name
  o.ifcClass=type;o.source=i;o.item=i+'-'+m.expressID
  o.name=f.name+' · '+type+' #'+m.expressID+' '+(line.Name?.value||'')
  o.guid=line.GlobalId?.value

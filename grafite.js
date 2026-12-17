@@ -34,6 +34,7 @@ export function grafite(app){
  $('browser4').querySelector('header').prepend($('badge'))
  const small=matchMedia('(max-width:980px)')
  function toggle(side,show){
+ if(expandido)ampliar(false)
  const c=small.matches?'drawer':'closed',op=side==='L'?'R':'L'
  if(small.matches)body.classList.remove('drawer'+op)
  body.classList.toggle(c+side,show===undefined?!body.classList.contains(c+side):small.matches?show:!show)
@@ -57,6 +58,55 @@ export function grafite(app){
  $('review').addEventListener('click',()=>toggle('R',true))
  const cores=['#85858b','#b78a44','#69916b','#bf7254','#378b88','#9074b5','#ba6786']
  let atual,solo,isolados,ocultos=new Set(),n=6
+ // A moldura pertence à interface, fora do canvas exportado.
+ $('view').insertAdjacentHTML('afterend','<div id="moldura" hidden aria-hidden="true"></div>')
+ $('meta4').insertAdjacentHTML('afterend','<button id="irEtapa" hidden></button>')
+ $('busca').insertAdjacentHTML('afterend','<div id="resultado4" role="status" hidden></div>')
+ $('bar4').insertAdjacentHTML('beforeend','<button id="foco4" aria-pressed="false" title="Ampliar área do modelo (F)" aria-label="Ampliar área do modelo">'+icon('M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15')+'</button>')
+ $('time').insertAdjacentHTML('beforebegin','<span id="agora4"></span>')
+ let pontos=[],expandido=false,antes=[]
+ function marcar(){
+ const alvo=$('moldura')
+ alvo.hidden=true
+ if(!pontos.length||!atual?.itens[0].visible||body.matches('.busy,.review,.inicio'))return
+ const pp=pontos.map(app.projetar)
+ if(pp.some(p=>!Number.isFinite(p.x+p.y+p.z)||Math.abs(p.z)>1))return
+ const x=pp.map(p=>(1+p.x)*50),y=pp.map(p=>(1-p.y)*50)
+ const l=Math.min(...x),r=Math.max(...x),t=Math.min(...y),b=Math.max(...y)
+ if(r<0||l>100||b<0||t>100)return
+ Object.assign(alvo.style,{left:l+'%',top:t+'%',width:(r-l)+'%',height:(b-t)+'%'})
+ alvo.hidden=false
+ }
+ function aviso(){
+ const k=atual?.sel.selectedIndex||0
+ $('irEtapa').hidden=k<=n
+ $('irEtapa').textContent='Ver na etapa '+app.phases[k]+' →'
+ }
+ $('irEtapa').onclick=()=>$('steps4').children[atual.sel.selectedIndex-1]?.click()
+ function ampliar(valor){
+ if(valor===expandido)return
+ if(valor)antes=['L','R'].map(s=>!body.classList.contains('closed'+s))
+ expandido=valor
+ if(!small.matches)['L','R'].forEach((s,i)=>body.classList.toggle('closed'+s,valor||!antes[i]))
+ body.classList.toggle('ampliado',valor)
+ const btn=$('foco4')
+ btn.setAttribute('aria-pressed',String(valor))
+ btn.title=valor?'Restaurar painéis (Esc)':'Ampliar área do modelo (F)'
+ btn.setAttribute('aria-label',valor?'Restaurar painéis':'Ampliar área do modelo')
+ }
+ $('foco4').onclick=()=>ampliar(!expandido)
+ small.addEventListener('change',()=>{
+ if(expandido){ampliar(false);['L','R'].forEach((s,i)=>body.classList.toggle('closed'+s,!antes[i]))}
+ body.classList.remove('drawerL','drawerR')
+ })
+ document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||body.matches('.busy,.inicio')||q('dialog[open]'))return
+ if(e.key==='Escape'){ampliar(false);pontos=[];marcar();return}
+ if(e.target.closest('input,select,textarea,[contenteditable]'))return
+ if(e.key.toLowerCase()==='f'&&!small.matches)ampliar(!expandido)
+ if(e.key==='/'){e.preventDefault();toggle('L',true);$('busca').focus();$('busca').select()}
+ })
+ $('inicio').addEventListener('click',()=>ampliar(false))
  const visivel=o=>!ocultos.has(o)&&(!isolados||isolados.has(o))
  const oculto=l=>ocultos.has(l.itens[0])
  function atualizar(){
@@ -71,7 +121,7 @@ export function grafite(app){
  l.eye.setAttribute('aria-label',l.eye.title+' '+l.nome)
  }
  }
- function limpar(){solo=isolados=null;ocultos.clear();atualizar()}
+ function limpar(){pontos=[];marcar();solo=isolados=null;ocultos.clear();atualizar()}
  function esconder(l){
  if(body.matches('.review'))$('home').click()
  const esconder=!oculto(l)
@@ -100,6 +150,8 @@ export function grafite(app){
  $('fase4').selectedIndex=l.sel.selectedIndex
  $('solo').textContent=solo===l?'Sair do isolamento':'Isolar'
  $('hide4').textContent=oculto(l)?'Mostrar':'Ocultar'
+ if(abrir)pontos=app.limites(l.itens)
+ aviso();marcar()
  if(abrir){toggle('R',true);$('panel').scrollTop=0}
  }
  function grupo(o){
@@ -107,7 +159,7 @@ export function grafite(app){
  return /^Pilar|^Piso/.test(o.name)?'Estrutura':/^Friso|^Ripado|^Caixilho|^Vidro/.test(o.name)?'Detalhes':'Arquitetura'
  }
  function listar(){
- atual=null;$('busca').value='';$('tree4').replaceChildren()
+ pontos=[];$('resultado4').hidden=true;atual=null;$('busca').value='';$('tree4').replaceChildren()
  const groups=new Map()
  for(const l of app.linhas){
  l.nome=l.row.firstChild.textContent;l.grupo=grupo(l.itens[0])
@@ -131,6 +183,9 @@ export function grafite(app){
  $('busca').oninput=()=>{
  const txt=normal($('busca').value.trim())
  for(const l of app.linhas)l.node.hidden=!normal(l.nome+' '+l.grupo).includes(txt)
+ const qtd=$('tree4').querySelectorAll('.leaf:not([hidden])').length
+ $('resultado4').hidden=!txt
+ $('resultado4').textContent=qtd?(qtd===1?'1 resultado':qtd+' resultados'):'Nenhum elemento encontrado'
  for(const d of $('tree4').children){d.hidden=!d.querySelector('.leaf:not([hidden])');if(txt)d.open=true}
  }
  let down
@@ -138,6 +193,7 @@ export function grafite(app){
  $('view').addEventListener('pointerup',e=>{
  if(!down||e.button||body.matches('.busy,.review')||Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4)return
  const l=app.selecionar(e.clientX,e.clientY)
+ if(!l){pontos=[];marcar()}
  if(l){$('busca').value='';$('busca').oninput();l.node.parentNode.open=true;l.node.scrollIntoView({block:'nearest'});detalhes(l,true)}
  })
  app.phases.slice(1).forEach((nome,i)=>{
@@ -153,6 +209,6 @@ export function grafite(app){
  }
  $('steps4').append(b)
  })
- function etapa(k){if(n===k&&$('steps4').children[k-1].hasAttribute('aria-current'))return;if(n)$('steps4').children[n-1].removeAttribute('aria-current');n=k;$('steps4').children[k-1].setAttribute('aria-current','step')}
- return {listar,limpar,etapa,visivel,filtrar:parts=>solo||ocultos.size?parts.filter(visivel):parts}
+ function etapa(k){if(n===k&&$('steps4').children[k-1].hasAttribute('aria-current'))return;if(n)$('steps4').children[n-1].removeAttribute('aria-current');n=k;aviso();$('agora4').textContent='0'+n+' / 06  ·  '+app.phases[n];$('steps4').children[k-1].setAttribute('aria-current','step')}
+ return {marcar,listar,limpar,etapa,visivel,filtrar:parts=>solo||ocultos.size?parts.filter(visivel):parts}
 }

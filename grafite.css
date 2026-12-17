@@ -76,3 +76,32 @@ body:not(.inicio) #status{position:absolute;bottom:8px;left:10px;width:calc(100%
  #abrir .line{flex-wrap:wrap}
 }
 @media(max-height:560px){#steps4{display:none}#timeline .barra{margin:0}#timeline{padding:5px}body:not(.inicio) #status{display:none}}
+
+/* Seleção e navegação */
+#moldura{position:absolute;pointer-events:none;min-width:5px;min-height:5px;outline:1.5px dashed #222;box-shadow:0 0 0 2px #fffc;border-radius:3px}
+#agora4{font-weight:600;min-width:145px;white-space:pre;font-variant-numeric:tabular-nums}
+#resultado4{padding:6px 16px;color:var(--muted);font-size:12px}
+#irEtapa{width:100%;margin-top:6px;background:var(--soft);border:0}
+#bar4 #foco4[aria-pressed=true]{background:var(--grad);color:var(--on)}
+#bar4 #foco4{margin-left:2px}
+#timeline #play svg{fill:currentColor;stroke:none;width:16px}
+#tree4 .leaf.chosen button:first-child{font-weight:650}
+#tree4 .leaf.off button:first-child{text-decoration:line-through}
+#tree4 .leaf.off button:last-child{position:relative}
+#tree4 .leaf.off button:last-child:after{content:"";position:absolute;background:currentColor;width:18px;height:1px;transform:rotate(-45deg)}
+#steps4 button:hover{background:var(--hover)}
+#steps4 button[aria-current]{background:var(--panel);box-shadow:0 0 0 1.5px var(--text)}
+#steps4 button[aria-current]:after{content:"";margin-left:auto;background:var(--dot);height:7px;width:7px;border-radius:50%}
+#topo #title{flex:0 1 24%;margin-right:auto}
+#topo{scrollbar-width:none}
+@media(max-width:1150px){#timeline #agora4{display:none}}
+@media(max-width:980px){#bar4 #foco4,#steps4 button[aria-current]:after{display:none}}
+@media(max-width:710px){
+ #topo button{padding:0 9px;min-height:38px}
+ #topo button svg{display:none}
+ #topo #inicio svg,#topo #tema svg{display:block}
+ #timeline .barra{gap:9px}
+ #browser4 .leaf button{min-height:40px}
+ #timeline #steps4 button{min-height:36px}
+ #menu .cap button,#browser4 .cap button{min-width:40px}
+}

@@ -35,6 +35,7 @@ function draw(){
  model.visible=!usar
  }
  bloco.ligado?bloco.desenhar():r.render(s,cam)
+ ui?.marcar()
  if(focus){
  const v=focus.clone().project(cam),pin=$('pin')
  pin.hidden=Math.abs(v.x)>1||Math.abs(v.y)>1||Math.abs(v.z)>1
@@ -337,6 +338,14 @@ $('closeAthis').onclick=()=>frameBox.close()
 
 if(document.body.hasAttribute('data-grafite')){
  ui=grafite({get linhas(){return linhas},get demo(){return key==='demo'},phases,projectPlan,
+ limites(itens){
+ const box=new T.Box3()
+ for(const o of itens)box.expandByObject(o)
+ if(box.isEmpty())return []
+ return Array.from({length:8},(_,i)=>new T.Vector3(
+ (i&1?box.max:box.min).x,(i&2?box.max:box.min).y,(i&4?box.max:box.min).z))
+ },
+ projetar:p=>p.clone().project(cam),
  redesenhar(){sujo=true;parts.forEach(o=>o.visible=o.step<=etapaAtual&&ui.visivel(o));draw()},
  selecionar(x,y){
  const rect=r.domElement.getBoundingClientRect(),ray=new T.Raycaster()

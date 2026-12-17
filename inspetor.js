@@ -1,6 +1,7 @@
+import {arvore} from './arvore-ui'
 import * as T from 'three'
 
-export function inspetor({canvas,cam,phases,partes,atualizar,ativo}){
+export function inspetor({canvas,cam,phases,partes,atualizar,ativo,disponivel}){
  const $=id=>document.getElementById(id)
  $('bim').insertAdjacentHTML('afterbegin',`<section id="inspetor" hidden>
  <h3>Propriedades IFC</h3>
@@ -10,7 +11,9 @@ export function inspetor({canvas,cam,phases,partes,atualizar,ativo}){
  const box=$('insDados'),painel=$('inspetor')
  const ray=new T.Raycaster(),ocultos=new Set()
  let selecionado=null,isolado=null,inicio=null
+ const arv=arvore({ocultos,mudar,disponivel,isolado:()=>isolado,liberar:()=>isolado=null})
  function mostrar(o){
+   arv.contar()
    selecionado=o?.item??null
    $('insIsolar').disabled=$('insOcultar').disabled=!o
    $('insTudo').disabled=!o&&!ocultos.size&&!isolado
@@ -61,7 +64,7 @@ export function inspetor({canvas,cam,phases,partes,atualizar,ativo}){
    atualizar()
  }
  $('insTudo').onclick=()=>{limpar();atualizar()}
- $('insIsolar').onclick=()=>{isolado=selecionado;atualizar()}
+ $('insIsolar').onclick=()=>{isolado=selecionado;arv.contar();atualizar()}
  $('insOcultar').onclick=()=>{
    ocultos.add(selecionado);isolado=null;mudar(null)
  }
@@ -83,7 +86,7 @@ export function inspetor({canvas,cam,phases,partes,atualizar,ativo}){
    else if(!isolado)mudar(null)
  })
  return {
-   iniciar(ifc){painel.hidden=!ifc;limpar()},
+   iniciar(ifc,lista){painel.hidden=!ifc;arv.iniciar(ifc?lista:[]);limpar()},
    limpar,
    visivel:o=>!ocultos.has(o.item)&&(!isolado||o.item===isolado),
    marcado:o=>selecionado!==null&&o.item===selecionado

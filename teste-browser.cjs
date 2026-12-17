@@ -85,6 +85,39 @@ async function run(){
  await page.click('#rvFechar')
  await page.click('#home')
  await page.waitForSelector('#salvarE4D')
+ await page.setInputFiles('#file',[
+   {name:'ARQ.ifc',mimeType:'application/octet-stream',buffer:modelo([[1,0],[2,3],[3,6]])},
+   {name:'EST.ifc',mimeType:'application/octet-stream',buffer:modelo([[4,0],[5,1],[6,6]])}
+ ])
+ const contagem=page.locator('#contagemIFC')
+ const conferir=async texto=>page.getByText(texto,{exact:true}).waitFor({state:'visible',timeout:5000})
+ await conferir('6 de 6 elementos · 6 visíveis no filtro')
+ const antes=await plano()
+ await page.click('#disciplinasIFC summary')
+ await page.locator('#fontesIFC select').nth(0).selectOption('Arquitetura')
+ await page.locator('#fontesIFC select').nth(1).selectOption('Estrutura')
+ for(const nome of ['Arquitetura','ARQ.ifc','Sem pavimento','IFCWALL']){
+   await page.locator('#ramosIFC').getByRole('button',{name:nome,exact:true}).click()
+ }
+ await page.getByLabel('Visibilidade de IFCWALL',{exact:true}).selectOption('ocultar')
+ assert.equal(await contagem.textContent(),'6 de 6 elementos · 3 visíveis no filtro')
+ await canvas.click()
+ assert.equal(await page.locator('#insDados div').count(),0)
+ await page.getByLabel('Visibilidade de IFCWALL',{exact:true}).selectOption('mostrar')
+ await canvas.click()
+ assert.ok((await page.locator('#insDados').textContent()).includes('ARQ.ifc'))
+ await page.fill('#buscarIFC','arquitetura tipo A')
+ await conferir('1 de 6 elementos · 1 visíveis no filtro')
+ await page.click('#isolarBusca')
+ await page.fill('#buscarIFC','')
+ await conferir('6 de 6 elementos · 1 visíveis no filtro')
+ await page.selectOption('#modo','sketch')
+ await canvas.click()
+ assert.ok((await page.locator('#insDados').textContent()).includes('0000000000000000000002'))
+ await page.click('#restaurarIFC')
+ await conferir('6 de 6 elementos · 6 visíveis no filtro')
+ assert.deepEqual(await plano(),antes)
+ console.log('Árvore IFC validada com dois modelos')
  assert.deepEqual(errors,[])
  }catch(e){console.error(await page.locator('body').innerText());throw e}
  }finally{await browser.close()}

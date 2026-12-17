@@ -25,6 +25,7 @@ const phases=['Sempre','Base','Estrutura','Paredes','Esquadrias','Cobertura','Ac
 const projectPlan=schedule(phases,download,seek)
 const destaqueIFC=new T.MeshBasicMaterial({color:0x008edd,side:T.DoubleSide})
 const ficha=inspetor({canvas:r.domElement,cam,phases,partes:()=>parts,atualizar:filtrarIFC,
+ disponivel:()=>{if(playing||document.body.classList.contains("busy"))return false;if(focus)seek();return true},
  ativo:()=>!playing&&!focus&&!document.body.classList.contains('busy')})
 function filtrarIFC(){
  if(!parts)return
@@ -141,7 +142,7 @@ function load(obj,id){
  }
  }
  const ifc=list[0].item!=null
- ficha.iniciar(ifc)
+ ficha.iniciar(ifc,list)
  $('rvEntrada').hidden=!ifc
  $('rvStatus').textContent=''
  $('scan').disabled=!ifc

@@ -68,3 +68,20 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 #insDados small{color:var(--muted);font-size:12px}
 #insDados details{padding:8px 0}
 #insDados summary{cursor:pointer;font-weight:600}
+
+#modelosIFC{margin:12px 0;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#modelosIFC summary{cursor:pointer;font-weight:600}
+#disciplinasIFC{font-size:12px;margin:10px 0;color:var(--muted)}
+#fontesIFC label{display:block;margin:8px 0}
+#fontesIFC select,#buscarIFC{width:100%;margin:4px 0}
+#modelosIFC small{display:block;margin:6px 0;color:var(--muted);font-size:12px}
+#modelosIFC .line{flex-wrap:wrap;gap:5px}
+#modelosIFC button,#ramosIFC select{font-size:12px;padding:5px 7px;min-height:28px}
+#ramosIFC{margin:10px 0;max-height:340px;overflow:auto;font-size:12px}
+.subIFC{padding-left:6px;border-left:1px solid var(--line)}
+.linhaIFC{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;align-items:center;gap:5px;padding:3px 0}
+.linhaIFC>button{text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent;color:var(--text);justify-content:flex-start}
+.linhaIFC>button[aria-expanded=false]:before{content:'▸ '}
+.linhaIFC>button[aria-expanded=true]:before{content:'▾ '}
+.linhaIFC>span{padding-left:6px}
+.linhaIFC:hover{background:var(--soft)}

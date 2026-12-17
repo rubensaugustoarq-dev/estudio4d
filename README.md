@@ -31,6 +31,11 @@ Em **Revisão BIM**, clique em uma peça visível para consultar classe, arquivo
 
 O inspetor lê propriedades simples, listas, quantitativos, tipo e associações de materiais. Usa valores exportados sem estimar área ou volume. Quando não houver unidade explícita no campo, confira a unidade da grandeza no projeto original. Não edita o IFC.
 
+## Árvore de modelos
+Em **Revisão BIM**, expanda um arquivo, pavimento ou local, classe IFC e tipo. Se desejar, defina a disciplina de cada arquivo para agrupá-los. O agrupamento é manual e vale para o conjunto aberto na sessão. A busca combina palavras sem exigir acentos, incluindo nome, GlobalId, identificação e #ExpressID. Digitar não altera a cena. Use **Isolar resultados** ou o menu de cada grupo para isolar, ocultar ou exibir somente as correspondências. **Mostrar tudo** remove os filtros de visibilidade.
+
+As contagens mostram elementos liberados pelo filtro sobre o total encontrado, independentemente do avanço da obra. Cada elemento é contado uma vez por arquivo mesmo com várias malhas. Pausar em uma etapa anterior pode deixar peças fora da cena. Mudar de módulo ou verificar interferências limpa a visibilidade temporária. Os filtros não alteram o plano, a comparação ou o IFC.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

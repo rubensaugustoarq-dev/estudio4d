@@ -243,6 +243,7 @@ export function laboratorio({similares,alvo,render,pesado}){
  linha=alvo();if(!linha)return
  dlg.showModal()
  if(!renderer)init()
+ $('filtrarLab').value='Todos';$('filtrarLab').onchange()
  $('ajLab').click()
  $('gravarLab').open=false
  grupo=pesado()?[]:similares(linha.itens[0])

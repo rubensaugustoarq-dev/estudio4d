@@ -151,9 +151,8 @@ linhas=[]
  })
  $('rows').append(lista)
  if(id!=='demo')inicio(false)
- ui?.listar()
  $('count').textContent=parts.length.toLocaleString('pt-BR')+' malhas'+(juntar?' em '+linhas.length.toLocaleString('pt-BR')+' grupos':'')+' · escolha a etapa de entrada'
- $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';seek()
+ $('time').value=1000;recuperado=recuperarAjustes()?' · Seus ajustes foram recuperados.':'';ui?.listar();seek()
 }
 const demo=new T.Group()
 function block(name,k,color,x,y,z,w,h,l){

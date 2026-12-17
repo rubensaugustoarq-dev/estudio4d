@@ -1,6 +1,49 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
+function modelo(ids){
+ const start=`ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');
+FILE_NAME('teste.ifc','2026-01-01T00:00:00',('A'),('A'),'Teste','Teste','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCCARTESIANPOINT((0.,0.,0.));
+#2=IFCAXIS2PLACEMENT3D(#1,$,$);
+#3=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#2,$);
+#4=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
+#12=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#13=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
+#5=IFCUNITASSIGNMENT((#4,#12,#13));
+#6=IFCPROJECT('0000000000000000000099',$,'Teste',$,$,$,$,(#3),#5);
+#7=IFCDIRECTION((0.,0.,1.));
+#8=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,1.,1.);
+#9=IFCEXTRUDEDAREASOLID(#8,#2,#7,2.);
+#10=IFCSHAPEREPRESENTATION(#3,'Body','SweptSolid',(#9));
+#11=IFCPRODUCTDEFINITIONSHAPE($,$,(#10));
+#100=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('RF60'),$);
+#101=IFCPROPERTYSET('0000000000000000000101',$,'Pset_WallCommon',$,(#100));
+#102=IFCRELDEFINESBYPROPERTIES('0000000000000000000102',$,$,$,(#27),#101);
+#103=IFCMATERIAL('Concreto',$,$);
+#104=IFCRELASSOCIATESMATERIAL('0000000000000000000104',$,$,$,(#27),#103);
+#105=IFCQUANTITYAREA('NetSideArea',$,$,2.5,$);
+#106=IFCQUANTITYVOLUME('NetVolume',$,$,1.25,$);
+#107=IFCELEMENTQUANTITY('0000000000000000000107',$,'Qto_WallBaseQuantities',$,$,(#105,#106));
+#108=IFCRELDEFINESBYPROPERTIES('0000000000000000000108',$,$,$,(#27),#107);
+#109=IFCWALLTYPE('0000000000000000000109',$,'Tipo A',$,$,$,$,$,$,.STANDARD.);
+#110=IFCRELDEFINESBYTYPE('0000000000000000000110',$,$,$,(#27),#109);
+`
+ const text=start+ids.map(([id,x],i)=>{
+ const k=20+4*i
+ return `#${k}=IFCCARTESIANPOINT((${x}.,0.,0.));
+#${k+1}=IFCAXIS2PLACEMENT3D(#${k},$,$);
+#${k+2}=IFCLOCALPLACEMENT($,#${k+1});
+#${k+3}=IFCWALL('${String(id).padStart(22,'0')}',$,'Parede',$,$,#${k+2},#11,$,$);
+`
+ }).join('')+'ENDSEC;\nEND-ISO-10303-21;'
+ return Buffer.from(text)
+}
 async function run(){
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -28,6 +71,14 @@ async function run(){
  await p.setViewportSize({width:390,height:844})
  await click('#tl');await click('#fl');await click('#tr');await click('#fr')
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
+ await p.setViewportSize({width:1280,height:800})
+ await p.setInputFiles('#file',{name:'projeto.ifc',mimeType:'application/octet-stream',buffer:modelo([[1,0],[2,3],[3,6]])})
+ await p.waitForSelector('body.review')
+ await click('#home')
+ assert.equal(await p.locator('.leaf').count(),3)
+ await click('#solo');await click('#todos')
+ await p.selectOption('#modo','sketch')
+ await click('#hide4');await click('#todos')
  assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

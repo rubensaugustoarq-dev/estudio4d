@@ -15,6 +15,9 @@ export function grafite(app){
  <input type="search" id="busca" placeholder="Buscar elemento…" aria-label="Buscar elemento">
  <div id="tree4"></div><button id="todos" hidden>Mostrar todos</button><small id="quant"></small></aside>`)
  $('browser4').append(q('header'))
+ $('importar').tabIndex=0
+ $('importar').onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();$('file').click()}}
+ for(const [id,label] of Object.entries({grade:'Iluminação',route:'Trajetória da câmera',sec:'Duração em segundos',quality:'Resolução de exportação'}))$(id).setAttribute('aria-label',label)
  $('panel').insertAdjacentHTML('beforebegin','<div class="cap"><span id="capTitle">Propriedades</span><button id="fr" aria-label="Recolher propriedades">»</button></div>')
  $('panel').firstElementChild.remove()
  $('panel').insertAdjacentHTML('afterbegin',`<div id="info4">
@@ -70,6 +73,7 @@ export function grafite(app){
  }
  function limpar(){solo=isolados=null;ocultos.clear();atualizar()}
  function esconder(l){
+ if(body.matches('.review'))$('home').click()
  const esconder=!oculto(l)
  if(solo){solo=isolados=null}
  l.itens.forEach(o=>esconder?ocultos.add(o):ocultos.delete(o))
@@ -140,6 +144,7 @@ export function grafite(app){
  const b=document.createElement('button');b.style.setProperty('--dot',cores[i+1])
  b.innerHTML='<small>0'+(i+1)+'</small>'+nome
  b.onclick=()=>{
+ if(body.matches('.review'))$('home').click()
  const p=app.projectPlan.serialize(),dias=p.values.map(v=>p.active?Math.max(1,Math.round(+v[0]||1)):1)
  const soma=a=>a.reduce((x,y)=>x+y,0)
  $('complete').checked=false
@@ -148,6 +153,6 @@ export function grafite(app){
  }
  $('steps4').append(b)
  })
- function etapa(k){if(n)$('steps4').children[n-1].removeAttribute('aria-current');n=k;$('steps4').children[k-1].setAttribute('aria-current','step')}
+ function etapa(k){if(n===k&&$('steps4').children[k-1].hasAttribute('aria-current'))return;if(n)$('steps4').children[n-1].removeAttribute('aria-current');n=k;$('steps4').children[k-1].setAttribute('aria-current','step')}
  return {listar,limpar,etapa,visivel,filtrar:parts=>solo||ocultos.size?parts.filter(visivel):parts}
 }

@@ -85,3 +85,13 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 .linhaIFC>button[aria-expanded=true]:before{content:'▾ '}
 .linhaIFC>span{padding-left:6px}
 .linhaIFC:hover{background:var(--soft)}
+
+#medidor{padding:12px 0;border-bottom:1px solid var(--line)}
+#medidor .line{flex-wrap:wrap;gap:6px;margin:8px 0}
+#medidor button{font-size:12px;padding:6px 9px}
+#medModo{flex:1}
+#medResultado:not(:empty){white-space:pre-line;line-height:1.65;font-variant-numeric:tabular-nums;padding:10px;background:var(--soft);border-radius:10px}
+#medResultado::first-line{font-weight:700}
+#view.medindo{cursor:crosshair}
+#cotasIFC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#cotasIFC text{font:700 14px system-ui;fill:#083863;paint-order:stroke;stroke:white;stroke-linejoin:round;stroke-width:4px}

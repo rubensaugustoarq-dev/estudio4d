@@ -1,3 +1,4 @@
+import {medidor} from './medidor'
 import {inspetor} from './inspetor'
 import {revisao} from './revisao-ui'
 import {vinculos,preparar,validarProjeto,limite} from './projeto.mjs'
@@ -24,9 +25,11 @@ const emBlocos=()=>$('modo').value==='sketch'||parts.length>PESADO
 const phases=['Sempre','Base','Estrutura','Paredes','Esquadrias','Cobertura','Acabamento']
 const projectPlan=schedule(phases,download,seek)
 const destaqueIFC=new T.MeshBasicMaterial({color:0x008edd,side:T.DoubleSide})
-const ficha=inspetor({canvas:r.domElement,cam,phases,partes:()=>parts,atualizar:filtrarIFC,
+const ficha=inspetor({medir:(...args)=>regua.clicar(...args),canvas:r.domElement,cam,phases,partes:()=>parts,atualizar:filtrarIFC,
  disponivel:()=>{if(playing||document.body.classList.contains("busy"))return false;if(focus)seek();return true},
  ativo:()=>!playing&&!focus&&!document.body.classList.contains('busy')})
+const regua=medidor({canvas:r.domElement,cam,escala:()=>model.scale.x,
+ disponivel:()=>{if(playing||document.body.classList.contains('busy'))return false;if(focus)seek();return true}})
 function filtrarIFC(){
  if(!parts)return
  for(const o of parts){
@@ -39,6 +42,7 @@ function filtrarIFC(){
  sujo=true;draw()
 }
 function sairInspecao(){
+ regua.sair()
  ficha.limpar()
  for(const o of parts||[])if(o.insBase){o.material=o.insBase;delete o.insBase}
  sujo=true
@@ -56,6 +60,7 @@ function draw(){
  model.visible=!usar
  }
  bloco.ligado?bloco.desenhar():r.render(s,cam)
+ regua.desenhar()
  if(focus){
  const v=focus.clone().project(cam),pin=$('pin')
  pin.hidden=Math.abs(v.x)>1||Math.abs(v.y)>1||Math.abs(v.z)>1
@@ -142,6 +147,7 @@ function load(obj,id){
  }
  }
  const ifc=list[0].item!=null
+ regua.iniciar(ifc)
  ficha.iniciar(ifc,list)
  $('rvEntrada').hidden=!ifc
  $('rvStatus').textContent=''
@@ -282,7 +288,7 @@ $('inicio').onclick=()=>{mode(false);inicio(true);msg('')}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$(b.dataset.ir).click())
 function enviarTema(){frame.contentWindow?.postMessage({tema:document.documentElement.dataset.tema},'*')}
 $('tema').onclick=()=>{const d=document.documentElement.dataset;d.tema=d.tema==='escuro'?'claro':'escuro';try{localStorage.setItem('tema4d',d.tema)}catch{}enviarTema()}
-giro(ctrl,r.domElement,()=>!document.body.classList.contains('inicio')&&$('girar').checked&&!playing&&!focus&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('busy'))
+giro(ctrl,r.domElement,()=>!document.body.classList.contains('inicio')&&$('girar').checked&&!regua.ativo()&&!playing&&!focus&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('busy'))
 $('time').oninput=seek
 $('start').onclick=()=>{A=pose();msg('Vista inicial salva na sessão.')}
 $('end').onclick=()=>{B=pose();msg('Vista final salva na sessão.')}

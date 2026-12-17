@@ -36,6 +36,11 @@ Em **Revisão BIM**, expanda um arquivo, pavimento ou local, classe IFC e tipo. 
 
 As contagens mostram elementos liberados pelo filtro sobre o total encontrado, independentemente do avanço da obra. Cada elemento é contado uma vez por arquivo mesmo com várias malhas. Pausar em uma etapa anterior pode deixar peças fora da cena. Mudar de módulo ou verificar interferências limpa a visibilidade temporária. Os filtros não alteram o plano, a comparação ou o IFC.
 
+## Medição 3D
+Na Revisão BIM, use **Distância** para marcar dois pontos ou **Área plana** para marcar o contorno em ordem. O polígono fecha automaticamente e aceita novos pontos. Arraste para orbitar. A captura busca vértices do triângulo atingido a até 14 pixels do clique. Aproxime a vista ou desative a captura para usar um ponto livre na superfície. Use **Desfazer ponto**, **Limpar** ou **Esc** para sair.
+
+Os deslocamentos são locais, com Z vertical, sem reprojeção geográfica. A medida usa a malha fornecida em metros pelo web-ifc e desfaz a escala de exibição. Áreas precisam de pontos coplanares (tolerância de 1 mm), sem cruzamentos ou furos. A precisão depende da geometria e da seleção. Confira unidades e uma dimensão conhecida do modelo antes de usar os valores. Cotas são temporárias, sobrepostas à tela e não integram imagens, vídeos ou arquivos .e4d.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

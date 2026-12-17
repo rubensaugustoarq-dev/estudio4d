@@ -1,7 +1,7 @@
 import {arvore} from './arvore-ui'
 import * as T from 'three'
 
-export function inspetor({canvas,cam,phases,partes,atualizar,ativo,disponivel}){
+export function inspetor({canvas,cam,phases,partes,atualizar,ativo,disponivel,medir}){
  const $=id=>document.getElementById(id)
  $('bim').insertAdjacentHTML('afterbegin',`<section id="inspetor" hidden>
  <h3>Propriedades IFC</h3>
@@ -82,6 +82,7 @@ export function inspetor({canvas,cam,phases,partes,atualizar,ativo,disponivel}){
    cam.updateMatrixWorld()
    ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},cam)
    const hit=ray.intersectObjects(partes().filter(x=>x.visible),false)[0]
+   if(medir(hit,e,b))return
    if(hit)mudar(hit.object)
    else if(!isolado)mudar(null)
  })

@@ -41,6 +41,11 @@ Na Revisão BIM, use **Distância** para marcar dois pontos ou **Área plana** p
 
 Os deslocamentos são locais, com Z vertical, sem reprojeção geográfica. A medida usa a malha fornecida em metros pelo web-ifc e desfaz a escala de exibição. Áreas precisam de pontos coplanares (tolerância de 1 mm), sem cruzamentos ou furos. A precisão depende da geometria e da seleção. Confira unidades e uma dimensão conhecida do modelo antes de usar os valores. Cotas são temporárias, sobrepostas à tela e não integram imagens, vídeos ou arquivos .e4d.
 
+## Caixa de corte
+Em Revisão BIM, abra **Caixa de corte**. Use **Horizontal a 50%** para remover a metade superior ou ajuste os seis limites. X e Y são horizontais e Z é vertical. Os valores partem do mínimo local do conjunto, sem referência ao nível do pavimento ou à altitude. Cada passo equivale a 0,1% da extensão do eixo. Com apenas um limite alterado no eixo, **Inverter** mantém o plano na mesma posição e troca o lado visível. **Restaurar** remove os cortes sem desfazer os filtros da árvore.
+
+A ferramenta recorta a superfície sem criar tampas nem novos vértices. Para medir nas faces expostas, clique sobre a malha remanescente. Ajustar o corte limpa as cotas. A visualização é temporária e termina ao sair do módulo, iniciar reprodução, abrir outro modelo ou verificar interferências. O comparador de revisões e a verificação geométrica usam os modelos completos.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

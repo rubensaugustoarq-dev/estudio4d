@@ -7,13 +7,14 @@ export function leve(r,s,cam,sun){
  const fantasma=new T.MeshBasicMaterial({color:0x8ba1ab,transparent:true,opacity:.12,depthWrite:false})
  const cores=[0xe24d39,0x1375cc].map(color=>new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.85}))
  const coresLuz=[0xe24d39,0x1375cc].map(color=>new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:.82}))
- const chapado=new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:{luz:{value:new T.Vector3()},tom:{value:new T.Color()}},
+ const chapado=new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:{cMin:{value:new T.Vector3(-1e12,-1e12,-1e12)},cMax:{value:new T.Vector3(1e12,1e12,1e12)},luz:{value:new T.Vector3()},tom:{value:new T.Color()}},
  vertexShader:`in vec4 color;out vec3 vC;out vec3 vW;out float vZ;
  void main(){vC=color.rgb;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 v=viewMatrix*w;vZ=-v.z;gl_Position=projectionMatrix*v;}`,
  fragmentShader:`layout(location=0) out vec4 cor;layout(location=1) out vec4 forma;
- in vec3 vC;in vec3 vW;in float vZ;uniform vec3 luz;uniform vec3 tom;
+ in vec3 vC;in vec3 vW;in float vZ;uniform vec3 luz;uniform vec3 tom;uniform vec3 cMin;uniform vec3 cMax;
  void main(){
  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));float d=dot(n,luz);
+ if(any(lessThan(vW,cMin))||any(greaterThan(vW,cMax)))discard;
  float k=d>.5?1.04:d>.05?.86:.68;
  vec3 c=pow(vC,vec3(1./2.2));float m=dot(c,vec3(.3,.59,.11));
  c=mix(vec3(m),c,1.3)*k;
@@ -95,6 +96,12 @@ export function leve(r,s,cam,sun){
  if(foco){const auto=r.autoClear;r.autoClear=false;r.clearDepth();r.render(cenaD,cam);r.autoClear=auto}
  }
  return {limpar,montar,focar,desenhar,
+ cortar(box){
+   for(const k of ['x','y','z']){
+     chapado.uniforms.cMin.value[k]=Math.max(-1e12,box?.min[k]??-1e12)
+     chapado.uniforms.cMax.value[k]=Math.min(1e12,box?.max[k]??1e12)
+   }
+ },
  get ligado(){return ligado},set ligado(v){ligado=v;if(!v){grupo.removeFromParent();destaque.removeFromParent()}},
  get sketch(){return sketch},set sketch(v){sketch=v},
  etapa(n){for(const m of blocos)m.visible=m.etapa<=n},

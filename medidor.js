@@ -1,6 +1,6 @@
 import {Vector3} from 'three'
 import {deslocamento,superficie,formatar} from './metrica.mjs'
-export function medidor({canvas,cam,escala,disponivel}){
+export function medidor({canvas,cam,escala,disponivel,aceita}){
  const $=id=>document.getElementById(id)
  $('bim').insertAdjacentHTML('afterbegin',`<div id="medidor" hidden>
  <h3>Medição 3D</h3>
@@ -86,7 +86,7 @@ export function medidor({canvas,cam,escala,disponivel}){
      for(const i of [hit.face.a,hit.face.b,hit.face.c]){
        const v=new Vector3().fromBufferAttribute(hit.object.geometry.attributes.position,i).applyMatrix4(hit.object.matrixWorld)
        const [x,y,z]=projetar(v),d=Math.hypot(x-e.clientX+b.left,y-e.clientY+b.top)
-       if(Math.abs(z)<=1&&d<melhor){melhor=d;alvo=v}
+       if(aceita(v)&&Math.abs(z)<=1&&d<melhor){melhor=d;alvo=v}
      }
      if(!alvo){aviso.textContent='Aproxime o clique de um vértice ou desative a captura.';return true}
      ponto=alvo
@@ -98,5 +98,5 @@ export function medidor({canvas,cam,escala,disponivel}){
    pontos.push(ponto);atualizar()
    return true
  }
- return {clicar,desenhar,sair,ativo:()=>!!modo.value,iniciar(ifc){sair();$('medidor').hidden=!ifc}}
+ return {clicar,desenhar,sair,limpar,ativo:()=>!!modo.value,iniciar(ifc){sair();$('medidor').hidden=!ifc}}
 }

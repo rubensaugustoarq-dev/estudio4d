@@ -210,5 +210,5 @@ export function grafite(app){
  $('steps4').append(b)
  })
  function etapa(k){if(n===k&&$('steps4').children[k-1].hasAttribute('aria-current'))return;if(n)$('steps4').children[n-1].removeAttribute('aria-current');n=k;aviso();$('agora4').textContent='0'+n+' / 06  ·  '+app.phases[n];$('steps4').children[k-1].setAttribute('aria-current','step')}
- return {marcar,listar,limpar,etapa,visivel,filtrar:parts=>solo||ocultos.size?parts.filter(visivel):parts}
+ return {alvo:()=>atual,marcar,listar,limpar,etapa,visivel,filtrar:parts=>solo||ocultos.size?parts.filter(visivel):parts}
 }

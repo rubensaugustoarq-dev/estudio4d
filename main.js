@@ -1,3 +1,5 @@
+import {casa,laboratorio} from './materiais'
+const pbr=document.body.hasAttribute('data-pbr')
 import {grafite} from './grafite'
 let ui
 import {schedule} from './cronograma'
@@ -126,7 +128,7 @@ function load(obj,id){
  $('cross').checked=!$('cross').disabled
  $('green').checked=id==='demo'
  $('title').textContent=id==='demo'?'Casa Alameda':id.split('|')[0]
- list.forEach(o=>o.castShadow=o.receiveShadow=true)
+ list.forEach(o=>{o.receiveShadow=true;o.castShadow=!pbr||o.material.userData?.amostra?.id!=='glass'})
  model=new T.Group();model.add(obj);model.scale.setScalar(scale)
  model.position.copy(box.getCenter(new T.Vector3())).multiplyScalar(-scale);model.position.y=-box.min.y*scale
  s.add(model);parts=list;key=id;sujo=true;bloco.limpar()
@@ -157,8 +159,8 @@ linhas=[]
 }
 const demo=new T.Group()
 function block(name,k,color,x,y,z,w,h,l){
- const o=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshStandardMaterial({color}));finish(o,({Piso:'stone',Porta:'wood',Cobertura:'slate',Marquise:'wood',Volume:'plaster'})[name])
- o.position.set(x,y,z);o.step=k;o.name=name;demo.add(o)
+ const o=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshStandardMaterial({color}));if(!pbr)finish(o,({Piso:'stone',Porta:'wood',Cobertura:'slate',Marquise:'wood',Volume:'plaster'})[name])
+ o.position.set(x,y,z);o.step=k;o.name=name;if(pbr)casa(o);demo.add(o)
 }
 block('Piso',1,0xdacdbc,0,.12,0,8,.24,6)
 for(let x of [-3,3])for(let z of [-2,2])block('Pilar '+x+' / '+z,2,0x344854,x,1.7,z,.22,3,.22)
@@ -352,6 +354,10 @@ if(document.body.hasAttribute('data-grafite')){
  ray.setFromCamera({x:(x-rect.left)*2/rect.width-1,y:1-(y-rect.top)*2/rect.height},cam)
  const hit=ray.intersectObjects(parts.filter(o=>o.visible),false)[0]
  return hit&&linhas.find(l=>l.itens.includes(hit.object))
+ }})
+ if(pbr)laboratorio({alvo:()=>ui.alvo(),pesado:()=>parts.length>PESADO,render:()=>{
+ $('modo').value='real';sujo=true;draw()
+ msg('Material atualizado · '+ui.alvo().nome+' · Alteração local desta sessão')
  }})
  ui.listar()
  $('girar').checked=false

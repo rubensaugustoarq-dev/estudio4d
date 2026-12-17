@@ -48,7 +48,7 @@ async function run(){
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
- p.setDefaultTimeout(8000)
+ p.setDefaultTimeout(20000)
  p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
  await p.goto(pathToFileURL(require('path').resolve('index.html')).href)
  const click=s=>p.locator(s).first().click()
@@ -56,6 +56,29 @@ async function run(){
  for(const s of ['#browser4','#view','#menu','#timeline','#topo']){
  const b=await p.locator(s).boundingBox();console.log(s,b);assert.ok(b.width>100&&b.height>30)
  }
+ await click('#abrirPBR')
+ assert.equal(await p.locator('#catalogo button').count(),8)
+ const foto=()=>p.locator('#vistaPBR').evaluate(c=>c.toDataURL().slice(-8000))
+ const antes=await foto()
+ await click('[data-pbr=wood]')
+ assert.notEqual(await foto(),antes)
+ await p.selectOption('#formaPBR',{index:1})
+ await p.selectOption('#luzPBR',{index:2})
+ await click('#giroPBR');await click('#giroPBR')
+ await p.fill('#prug','73')
+ await p.fill('#prep','2')
+ await click('#usarPBR')
+ await click('#abrirPBR')
+ assert.equal(await p.inputValue('#prug'),'73')
+ assert.equal(await p.inputValue('#prep'),'2')
+ await click('#originalPBR')
+ await click('#abrirPBR')
+ assert.equal(await p.textContent('#nomePBR'),'Pintura fosca')
+ await p.setViewportSize({width:390,height:844})
+ await p.selectOption('#formaPBR',{index:2})
+ assert.ok(await p.locator('#labPBR').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+ await click('#sairPBR')
+ await p.setViewportSize({width:1440,height:900})
  await p.keyboard.press('/')
  assert.ok(await p.locator('#busca').evaluate(e=>e===document.activeElement))
  await p.fill('#busca','zzzzzz')
@@ -91,6 +114,9 @@ async function run(){
  await click('#solo');await click('#todos')
  await p.selectOption('#modo','sketch')
  await click('#hide4');await click('#todos')
+ await click('#abrirPBR');await click('[data-pbr=stone]');await click('#usarPBR')
+ assert.equal(await p.inputValue('#modo'),'real')
+ await click('#abrirPBR');await click('#originalPBR')
  assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

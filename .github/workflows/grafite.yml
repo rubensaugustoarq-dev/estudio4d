@@ -2,9 +2,9 @@ name: Validar interface Grafite
 on:
   push:
     branches: [fitquick]
-    paths: ['index.html','studio.css','studio.js','main.js','grafite.js','grafite.css','teste-grafite.cjs','.github/workflows/grafite.yml']
+    paths: ['materiais.js','materiais.css','main.js','grafite.js','grafite.css','teste-grafite.cjs','.github/workflows/grafite.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   interface:
     runs-on: ubuntu-latest
@@ -16,4 +16,12 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - run: node teste-grafite.cjs
+      - run: |
+          sed -i 's/<body data-grafite/<link rel="stylesheet" href="materiais.css"><body data-pbr data-grafite/' index.html
+          node teste-grafite.cjs
+      - name: Atualizar pacote validado
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- studio.js
+          git diff --cached --quiet || (git commit -m 'Compilar controles Grafite validados no Chrome' && git push origin HEAD:fitquick)

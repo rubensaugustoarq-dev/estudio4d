@@ -1,0 +1,28 @@
+<dialog id="studio"><div class="work">
+<div class="bar"><strong>Projeto modular</strong><button id="undoEdit">Desfazer</button><button id="redoEdit">Refazer</button><button id="sheetOpen">Plantas e cortes</button><button id="aiOpen">Assistente</button><button id="sample">Exemplo</button><button id="saveEdit">Salvar JSON</button><label class="btn">Abrir JSON<input hidden id="openEdit" type="file" accept=".json"></label><button id="ifcEdit">Exportar IFC4</button><button id="present" class="primary">Vista 4D</button><button id="exitEdit">Fechar</button></div>
+<div class="side">
+<h3>Desenhar</h3>
+<div class="dim"><button data-tool="move">Mover</button><button data-tool="wall">Parede</button><button data-tool="door">Porta</button><button data-tool="window">Janela</button><button id="slabEdit">Gerar laje</button><button id="roofOptions">Telhado…</button><button id="roofEdit">Gerar telhado</button></div>
+<p><label><input id="magnet" type="checkbox" checked> Encaixe · 10 cm</label></p>
+<h3>Pavimento</h3>
+<select id="floorList"></select>
+<p>Altura <input type="number" min="100" max="2000" value="300" id="lift"> cm</p>
+<div class="dim"><button id="up">＋ Novo</button><button id="repeat">Duplicar andar</button></div>
+<h3 id="selectedEdit">Medidas · cm</h3>
+<div class="dim">
+<label>Largura<input type="number" id="ew"></label><label>Prof.<input type="number" id="ed"></label><label>Altura<input type="number" id="eh"></label>
+<label>Giro °<input type="number" id="er"></label><label>Base local<input type="number" id="ey"></label>
+</div>
+<div class="dim"><button id="applyEdit">Aplicar</button><button id="removeEdit">Excluir</button><button id="popHole">Retirar último vão</button></div>
+<h3>Superfície</h3><select id="finishEdit"><option value="">Original</option></select><button id="coat">Aplicar material</button><h3>Arraste para a cena</h3>
+<select id="groupSel"></select><div id="palette"></div>
+</div>
+<div id="board"><canvas id="draft"></canvas><div class="bar"><button id="plan">Planta</button><button id="iso">Perspectiva</button><button data-tool="measure">Medir</button><button id="fitEdit">Enquadrar</button><span id="stats"></span></div></div>
+<div id="tip"></div></div></dialog>
+<dialog id="roofBox"><h2>Configurar cobertura</h2><p>O telhado será gerado no pavimento ativo.</p>
+<select id="roofType"><option value="gable">Duas águas</option><option value="hip">Quatro águas</option><option value="mono">Uma água</option><option value="flat">Plana</option></select>
+<p>Inclinação (%) <input id="pitch" type="number" min="1" max="180" value="35"></p>
+<p>Beiral (cm) <input id="edgeSize" type="number" min="0" max="300" value="30"></p>
+<p>Giro <select id="direction"><option value="0">0°</option><option value="90">90°</option></select></p>
+<select id="roofFinish"><option value="slate">Grafite</option><option value="clay">Terracota</option><option value="stone">Concreto</option></select>
+<button id="makeRoof" class="primary">Gerar ou atualizar</button><button onclick="this.closest('dialog').close()">Cancelar</button></dialog>

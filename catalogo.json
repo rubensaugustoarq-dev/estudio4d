@@ -1,0 +1,908 @@
+[
+  {
+    "id": "BR01",
+    "category": "Estrutura",
+    "name": "Viga",
+    "cm": [
+      320,
+      20,
+      40
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR02",
+    "category": "Estrutura",
+    "name": "Pilar",
+    "cm": [
+      20,
+      20,
+      300
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR03",
+    "category": "Estrutura",
+    "name": "Laje",
+    "cm": [
+      360,
+      300,
+      14
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR04",
+    "category": "Estrutura",
+    "name": "Sapata",
+    "cm": [
+      100,
+      100,
+      35
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR05",
+    "category": "Estrutura",
+    "name": "Pórtico",
+    "cm": [
+      360,
+      20,
+      300
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR06",
+    "category": "Estrutura",
+    "name": "Radier",
+    "cm": [
+      360,
+      300,
+      15
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR07",
+    "category": "Alvenaria",
+    "name": "Bloco",
+    "cm": [
+      39,
+      14,
+      19
+    ],
+    "source": "https://abcp.org.br/biblioteca-bim-de-blocos-de-concreto/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR08",
+    "category": "Alvenaria",
+    "name": "Meio bloco",
+    "cm": [
+      19,
+      14,
+      19
+    ],
+    "source": "https://abcp.org.br/biblioteca-bim-de-blocos-de-concreto/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR09",
+    "category": "Alvenaria",
+    "name": "Canaleta",
+    "cm": [
+      39,
+      14,
+      19
+    ],
+    "source": "https://abcp.org.br/biblioteca-bim-de-blocos-de-concreto/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR10",
+    "category": "Alvenaria",
+    "name": "Meia canaleta",
+    "cm": [
+      19,
+      14,
+      19
+    ],
+    "source": "https://abcp.org.br/biblioteca-bim-de-blocos-de-concreto/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR11",
+    "category": "Alvenaria",
+    "name": "Painel",
+    "cm": [
+      300,
+      14,
+      280
+    ],
+    "source": "https://abcp.org.br/biblioteca-bim-de-blocos-de-concreto/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR12",
+    "category": "Vãos",
+    "name": "Verga",
+    "cm": [
+      160,
+      14,
+      15
+    ],
+    "source": "https://www.caixa.gov.br/Downloads/sinapi-cadernos-tecnicos/SINAPI-CT-VERGAS-CONTRAVERGAS-E-FIXACAO-DE-ALVENARIA.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR13",
+    "category": "Vãos",
+    "name": "Contraverga",
+    "cm": [
+      160,
+      14,
+      15
+    ],
+    "source": "https://www.caixa.gov.br/Downloads/sinapi-cadernos-tecnicos/SINAPI-CT-VERGAS-CONTRAVERGAS-E-FIXACAO-DE-ALVENARIA.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR14",
+    "category": "Esquadrias",
+    "name": "Porta",
+    "cm": [
+      90,
+      10,
+      210
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR15",
+    "category": "Esquadrias",
+    "name": "Janela",
+    "cm": [
+      120,
+      10,
+      100
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR16",
+    "category": "Esquadrias",
+    "name": "Basculante",
+    "cm": [
+      60,
+      10,
+      60
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR17",
+    "category": "Esquadrias",
+    "name": "Porta dupla",
+    "cm": [
+      160,
+      10,
+      210
+    ],
+    "source": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/proinfancia/projetos-arquitetonicos-para-construcao/projeto-tipo-1",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR18",
+    "category": "Conjuntos",
+    "name": "Parede com janela",
+    "cm": [
+      300,
+      14,
+      280
+    ],
+    "source": "https://www.gov.br/mdic/pt-br/assuntos/sdic/construa-brasil/guia-da-construcao-industrializada-mdic-07-12-2026.pdf/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR19",
+    "category": "Conjuntos",
+    "name": "Parede com porta",
+    "cm": [
+      300,
+      14,
+      280
+    ],
+    "source": "https://www.gov.br/mdic/pt-br/assuntos/sdic/construa-brasil/guia-da-construcao-industrializada-mdic-07-12-2026.pdf/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR20",
+    "category": "Conjuntos",
+    "name": "Módulo de fachada",
+    "cm": [
+      300,
+      14,
+      280
+    ],
+    "source": "https://www.gov.br/mdic/pt-br/assuntos/sdic/construa-brasil/guia-da-construcao-industrializada-mdic-07-12-2026.pdf/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR21",
+    "category": "Conjuntos",
+    "name": "Módulo de ambiente",
+    "cm": [
+      300,
+      300,
+      280
+    ],
+    "source": "https://www.gov.br/mdic/pt-br/assuntos/sdic/construa-brasil/guia-da-construcao-industrializada-mdic-07-12-2026.pdf/",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR22",
+    "category": "Urbanização",
+    "name": "Calçada",
+    "cm": [
+      300,
+      180,
+      10
+    ],
+    "source": "https://prefeitura.sp.gov.br/pessoa_com_deficiencia/w/cpa/187725",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR23",
+    "category": "Urbanização",
+    "name": "Piso tátil linear",
+    "cm": [
+      100,
+      25,
+      3
+    ],
+    "source": "https://prefeitura.sp.gov.br/pessoa_com_deficiencia/w/cpa/187725",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR24",
+    "category": "Urbanização",
+    "name": "Piso tátil de alerta",
+    "cm": [
+      25,
+      25,
+      3
+    ],
+    "source": "https://prefeitura.sp.gov.br/pessoa_com_deficiencia/w/cpa/187725",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR25",
+    "category": "Urbanização",
+    "name": "Paver",
+    "cm": [
+      20,
+      10,
+      6
+    ],
+    "source": "https://prefeitura.sp.gov.br/pessoa_com_deficiencia/w/cpa/187725",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR26",
+    "category": "Vias",
+    "name": "Via",
+    "cm": [
+      600,
+      600,
+      15
+    ],
+    "source": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/ipr/coletanea-de-manuais/ipr_736_atualizado-com-a-emenda-4_2025.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR27",
+    "category": "Vias",
+    "name": "Meio-fio",
+    "cm": [
+      100,
+      15,
+      30
+    ],
+    "source": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/ipr/coletanea-de-manuais/ipr_736_atualizado-com-a-emenda-4_2025.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR28",
+    "category": "Vias",
+    "name": "Sarjeta",
+    "cm": [
+      100,
+      45,
+      12
+    ],
+    "source": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/ipr/coletanea-de-manuais/ipr_736_atualizado-com-a-emenda-4_2025.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR29",
+    "category": "Vias",
+    "name": "Grelha",
+    "cm": [
+      80,
+      40,
+      6
+    ],
+    "source": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/ipr/coletanea-de-manuais/ipr_736_atualizado-com-a-emenda-4_2025.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR30",
+    "category": "Vias",
+    "name": "Trecho urbano",
+    "cm": [
+      600,
+      1000,
+      30
+    ],
+    "source": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/ipr/coletanea-de-manuais/ipr_736_atualizado-com-a-emenda-4_2025.pdf",
+    "type": "estudo visual original"
+  },
+  {
+    "id": "BR31",
+    "name": "Estaca circular",
+    "category": "Fundações",
+    "cm": [
+      35,
+      35,
+      300
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR32",
+    "name": "Estaca quadrada",
+    "category": "Fundações",
+    "cm": [
+      30,
+      30,
+      300
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR33",
+    "name": "Bloco de coroamento",
+    "category": "Fundações",
+    "cm": [
+      150,
+      80,
+      60
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR34",
+    "name": "Viga baldrame",
+    "category": "Fundações",
+    "cm": [
+      300,
+      18,
+      35
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR35",
+    "name": "Conjunto de duas estacas",
+    "category": "Fundações",
+    "cm": [
+      150,
+      80,
+      360
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR36",
+    "name": "Sapata escalonada",
+    "category": "Fundações",
+    "cm": [
+      120,
+      120,
+      65
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR37",
+    "name": "Perfil I",
+    "category": "Estruturas modulares",
+    "cm": [
+      400,
+      16,
+      30
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR38",
+    "name": "Perfil U",
+    "category": "Estruturas modulares",
+    "cm": [
+      300,
+      12,
+      25
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR39",
+    "name": "Treliça plana",
+    "category": "Estruturas modulares",
+    "cm": [
+      600,
+      12,
+      70
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR40",
+    "name": "Pilar com consoles",
+    "category": "Estruturas modulares",
+    "cm": [
+      70,
+      30,
+      350
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR41",
+    "name": "Viga pré-moldada T",
+    "category": "Estruturas modulares",
+    "cm": [
+      400,
+      50,
+      55
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR42",
+    "name": "Painel alveolar",
+    "category": "Estruturas modulares",
+    "cm": [
+      120,
+      400,
+      20
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 2
+  },
+  {
+    "id": "BR43",
+    "name": "Telha trapezoidal",
+    "category": "Coberturas",
+    "cm": [
+      105,
+      300,
+      5
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR44",
+    "name": "Tesoura triangular",
+    "category": "Coberturas",
+    "cm": [
+      600,
+      12,
+      100
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR45",
+    "name": "Terça metálica",
+    "category": "Coberturas",
+    "cm": [
+      300,
+      8,
+      16
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR46",
+    "name": "Calha aberta",
+    "category": "Coberturas",
+    "cm": [
+      300,
+      22,
+      16
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR47",
+    "name": "Cumeeira",
+    "category": "Coberturas",
+    "cm": [
+      300,
+      40,
+      12
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR48",
+    "name": "Cobertura duas águas",
+    "category": "Coberturas",
+    "cm": [
+      600,
+      400,
+      110
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 5
+  },
+  {
+    "id": "BR49",
+    "name": "Tubo horizontal",
+    "category": "Hidrossanitário",
+    "cm": [
+      200,
+      10,
+      10
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR50",
+    "name": "Joelho 90°",
+    "category": "Hidrossanitário",
+    "cm": [
+      30,
+      10,
+      30
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR51",
+    "name": "Tê",
+    "category": "Hidrossanitário",
+    "cm": [
+      40,
+      10,
+      28
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR52",
+    "name": "Caixa de inspeção",
+    "category": "Hidrossanitário",
+    "cm": [
+      60,
+      60,
+      60
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR53",
+    "name": "Registro",
+    "category": "Hidrossanitário",
+    "cm": [
+      28,
+      14,
+      23
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR54",
+    "name": "Reservatório",
+    "category": "Hidrossanitário",
+    "cm": [
+      130,
+      130,
+      100
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR55",
+    "name": "Eletroduto",
+    "category": "Elétrica",
+    "cm": [
+      200,
+      3,
+      3
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR56",
+    "name": "Quadro de distribuição",
+    "category": "Elétrica",
+    "cm": [
+      40,
+      12,
+      55
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR57",
+    "name": "Tomada",
+    "category": "Elétrica",
+    "cm": [
+      8,
+      3,
+      12
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR58",
+    "name": "Interruptor",
+    "category": "Elétrica",
+    "cm": [
+      8,
+      3,
+      12
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR59",
+    "name": "Luminária linear",
+    "category": "Elétrica",
+    "cm": [
+      120,
+      15,
+      6
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR60",
+    "name": "Caixa de passagem",
+    "category": "Elétrica",
+    "cm": [
+      20,
+      12,
+      20
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 4
+  },
+  {
+    "id": "BR61",
+    "name": "Pavimento em camadas",
+    "category": "Infraestrutura",
+    "cm": [
+      600,
+      400,
+      40
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR62",
+    "name": "Boca de lobo",
+    "category": "Infraestrutura",
+    "cm": [
+      100,
+      60,
+      75
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR63",
+    "name": "Galeria circular",
+    "category": "Infraestrutura",
+    "cm": [
+      200,
+      80,
+      80
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR64",
+    "name": "Rotatória ilustrativa",
+    "category": "Infraestrutura",
+    "cm": [
+      1600,
+      1600,
+      40
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR65",
+    "name": "Placa de parada",
+    "category": "Infraestrutura",
+    "cm": [
+      60,
+      10,
+      250
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR66",
+    "name": "Balizador",
+    "category": "Infraestrutura",
+    "cm": [
+      14,
+      14,
+      90
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 1
+  },
+  {
+    "id": "BR67",
+    "name": "Cone",
+    "category": "Canteiro",
+    "cm": [
+      35,
+      35,
+      65
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  },
+  {
+    "id": "BR68",
+    "name": "Barreira",
+    "category": "Canteiro",
+    "cm": [
+      180,
+      40,
+      100
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  },
+  {
+    "id": "BR69",
+    "name": "Trabalhador",
+    "category": "Canteiro",
+    "cm": [
+      55,
+      38,
+      175
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  },
+  {
+    "id": "BR70",
+    "name": "Caminhão basculante",
+    "category": "Canteiro",
+    "cm": [
+      650,
+      245,
+      290
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  },
+  {
+    "id": "BR71",
+    "name": "Betoneira",
+    "category": "Canteiro",
+    "cm": [
+      150,
+      85,
+      145
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  },
+  {
+    "id": "BR72",
+    "name": "Escavadeira",
+    "category": "Canteiro",
+    "cm": [
+      500,
+      230,
+      300
+    ],
+    "type": "estudo visual original",
+    "source": "BIBLIOTECA-PLUS.md",
+    "fase": 0
+  }
+]

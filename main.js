@@ -1,0 +1,289 @@
+import {schedule} from './cronograma'
+import {finish} from './acabamentos'
+import {motion} from './modular'
+import * as T from 'three'
+import {giro} from './giro'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+const $=id=>document.getElementById(id),msg=t=>$('status').textContent=t
+const r=new T.WebGLRenderer({canvas:$('view'),antialias:true,preserveDrawingBuffer:true})
+r.setSize(1280,720,false)
+const s=new T.Scene(),cam=new T.PerspectiveCamera(40,16/9,.01,500),ctrl=new OrbitControls(cam,r.domElement)
+s.background=new T.Color(0xe9e9ec)
+let sun=new T.DirectionalLight(0xffeedc,2.3)
+sun.position.set(6,10,5)
+s.add(sun,new T.HemisphereLight(0xffffff,0xb9c1cf,2))
+let model,parts,A,B,key,playing=false,rec
+const phases=['Sempre','Base','Estrutura','Paredes','Esquadrias','Cobertura','Acabamento']
+const projectPlan=schedule(phases,download,seek)
+function draw(){
+ baseStudio.visible=!site.visible&&!focus&&!document.body.classList.contains('review');r.render(s,cam)
+ if(focus){
+ const v=focus.clone().project(cam),pin=$('pin')
+ pin.hidden=Math.abs(v.x)>1||Math.abs(v.y)>1||Math.abs(v.z)>1
+ pin.style.left=(50+50*v.x)+'%';pin.style.top=(50-50*v.y)+'%'
+ }
+}
+ctrl.addEventListener('change',draw)
+function pose(){return [ctrl.getAzimuthalAngle(),ctrl.getPolarAngle(),ctrl.getDistance(),...ctrl.target.toArray()]}
+function seek(){
+ restore()
+
+ const t=+$('time').value/1000,finished=$('complete').checked,n=projectPlan.frame(finished?1:t)
+ if(key.startsWith('Estudo modular |'))motion(model.children[0],t)
+ parts.forEach(o=>o.visible=o.step<=n)
+ $('stage').textContent=phases[n]
+ $('idx').textContent='Etapa '+n+' de 6'
+ $('desc').textContent=['','Preparar a base','Montar a estrutura','Executar as vedações','Instalar portas e janelas','Fechar a cobertura','Finalizar a obra'][n]
+ if(finished){$('idx').textContent='Apresentação';$('stage').textContent='Obra pronta';$('desc').textContent='Passeio virtual'}
+ $('clock').textContent=Math.round(t*100)+'%'
+ const u=t*t*(3-2*t),v=A.map((a,i)=>a+(B[i]-a)*u)
+ v[0]=A[0]+Math.atan2(Math.sin(B[0]-A[0]),Math.cos(B[0]-A[0]))*u
+ ctrl.target.fromArray(v,3)
+ const style=$('route').value
+ if(style==='orbit')v[0]=A[0]+Math.PI*2*u
+ if(style==='reveal'){v[0]=B[0]-1.4*(1-u);v[1]=.24+(B[1]-.24)*u;v[2]=B[2]*(1.45-.45*u)}
+ if(style==='hero'){v[0]=B[0]-.8+1.6*u;v[1]=1.28;v[2]=B[2]*(1.2-.2*u)}
+ cam.position.setFromSphericalCoords(v[2],v[1],v[0]).add(ctrl.target)
+ ctrl.update();draw()
+}
+let sourceFiles=[]
+function load(obj,id){
+ const list=[],box=new T.Box3().setFromObject(obj),scale=10/box.getSize(new T.Vector3()).length()
+ obj.traverse(o=>{if(o.isMesh)list.push(o)})
+ if(!list.length||!Number.isFinite(scale)||scale<=0)throw Error()
+ sourceFiles=[];clearList()
+ if(model){s.remove(model);parts.forEach(o=>{o.geometry.dispose();if(!o.original)o.material.dispose?.()})}
+ $('intake').replaceChildren()
+ $('json').hidden=!obj.reports
+ if(obj.reports){
+ $('json').onclick=()=>download(new Blob([JSON.stringify(obj.reports,null,2)],{type:'application/json'}),'resumo-ifc.json')
+ for(const report of obj.reports){
+ const el=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p')
+ title.textContent=report.arquivo+' · '+report.esquema+' · '+report.unidade+' · '+report.elementos+' elementos'
+ p.textContent=report.projeto+' | '+report.malhas+' malhas | Pavimentos: '+(report.pavimentos.join(', ')||'não informados')+' | '+Object.entries(report.classes).map(([k,n])=>k+' '+n).join(', ')
+ el.append(title,p);$('intake').append(el)
+ for(const note of report.avisos){const w=document.createElement('p');w.style.color='var(--c-orange)';w.textContent=note;$('intake').append(w)}
+ }
+ }
+ const ifc=list[0].item!=null
+ $('scan').disabled=!ifc
+ $('cross').checked=$('cross').disabled=false
+ $('cross').disabled=!ifc||!list.some(o=>o.source>0)
+ $('cross').checked=!$('cross').disabled
+ $('green').checked=id==='demo'
+ $('title').textContent=id==='demo'?'Casa Alameda':id.split('|')[0]
+ list.forEach(o=>o.castShadow=o.receiveShadow=true)
+ model=new T.Group();model.add(obj);model.scale.setScalar(scale)
+ model.position.copy(box.getCenter(new T.Vector3())).multiplyScalar(-scale);model.position.y=-box.min.y*scale
+ s.add(model);parts=list;key=id
+ A=[-.55,.85,17,0,2,0];B=[.56,1.03,15,0,1.55,0]
+ if(id.startsWith('Estudo modular |')){
+ const mid=(box.max.y-box.min.y)*scale/2
+ A=[-.55,.85,18,0,mid,0];B=[.56,1.03,16,0,mid,0]
+ }
+ $('complete').checked=false;projectPlan.reset(obj);$('rows').replaceChildren()
+ parts.forEach((o,i)=>{
+ const row=document.createElement('label'),sel=document.createElement('select')
+ row.textContent=(o.place?o.place+' · ':'')+o.name||'Peça '+(i+1)
+ phases.forEach(p=>sel.add(new Option(p,p)))
+ sel.selectedIndex=o.step??0;o.step=sel.selectedIndex
+ row.dataset.k=o.step
+ sel.onchange=()=>{o.step=row.dataset.k=sel.selectedIndex;seek()}
+ row.append(sel);$('rows').append(row)
+ })
+ if(id!=='demo')inicio(false)
+ $('nMalhas').textContent=parts.length.toLocaleString('pt-BR')
+ $('count').textContent=parts.length+' malhas · escolha a etapa de entrada'
+ $('time').value=1000;seek()
+}
+const demo=new T.Group()
+function block(name,k,color,x,y,z,w,h,l){
+ const o=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshStandardMaterial({color}));finish(o,({Piso:'stone',Porta:'wood',Cobertura:'slate',Marquise:'wood',Volume:'plaster'})[name])
+ o.position.set(x,y,z);o.step=k;o.name=name;demo.add(o)
+}
+block('Piso',1,0xdacdbc,0,.12,0,8,.24,6)
+for(let x of [-3,3])for(let z of [-2,2])block('Pilar '+x+' / '+z,2,0x344854,x,1.7,z,.22,3,.22)
+block('Volume',3,0xf4e6cf,0,1.72,0,6,3,4)
+block('Janela',4,0x406875,1,1.65,2.02,3.4,2.4,.08)
+block('Porta',4,0x995732,-1.7,1.49,2.02,1.2,2.5,.1)
+block('Cobertura',5,0x253743,0,3.32,0,7.5,.25,5.5)
+block('Marquise',6,0xc08050,0,2.97,2.52,6.5,.14,1.4)
+import {garden} from './site'
+import {readIFC,detect} from './bim'
+const site=garden()
+s.add(site)
+const baseStudio=new T.Mesh(new T.PlaneGeometry(250,250),new T.MeshStandardMaterial({color:0xe0e0e2,roughness:.95}))
+baseStudio.rotation.x=-Math.PI/2;baseStudio.position.y=-.006;baseStudio.receiveShadow=true;s.add(baseStudio)
+$('complete').onchange=seek
+r.shadowMap.enabled=true
+r.shadowMap.type=T.PCFSoftShadowMap
+sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048)
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.1,far:45})
+sun.shadow.normalBias=.018
+sun.position.set(-8,14,7)
+let focus=null
+function restore(){
+ focus=null;$('pin').hidden=true
+ for(const o of parts||[])if(o.original)o.material=o.original
+ site.visible=$('green').checked
+ s.background.set(0xe9e9ec)
+}
+const inicio=v=>document.body.classList.toggle('inicio',v)
+function mode(review){
+ inicio(false)
+ document.body.classList.toggle('review',review)
+ $('panel').hidden=review;$('bim').hidden=!review
+ $('home').className=review?'':'primary';$('review').className=review?'primary':''
+ seek()
+}
+$('home').onclick=()=>mode(false)
+$('review').onclick=()=>mode(true)
+$('green').onchange=()=>{site.visible=$('green').checked;draw()}
+$('reset').onclick=()=>seek()
+for(const [id,k] of [['plus',.8],['minus',1.25]])$(id).onclick=()=>{cam.position.sub(ctrl.target).multiplyScalar(k).add(ctrl.target);ctrl.update()}
+const ghost=new T.MeshBasicMaterial({color:0x8ba1ab,transparent:true,opacity:.12,depthWrite:false})
+const red=new T.MeshStandardMaterial({color:0xe24d39,side:T.DoubleSide,transparent:true,opacity:.82}),blue=new T.MeshStandardMaterial({color:0x1375cc,side:T.DoubleSide,transparent:true,opacity:.82})
+function inspect(q,i,btn){
+ restore()
+ document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('active',b===btn))
+ focus=q.center;site.visible=false;s.background.set(0xf4f4f6)
+ for(const o of parts){
+ o.original??=o.material;o.visible=true
+ o.material=o.item===q.a.item?red:o.item===q.b.item?blue:ghost
+ }
+ ctrl.target.copy(focus);cam.position.copy(focus).addScaledVector(new T.Vector3(.75,.55,1),Math.max(.2,q.size*3))
+ $('pin').textContent=String(i+1).padStart(2,'0')
+ $('idx').textContent='Revisão BIM';$('stage').textContent='Possível conflito';$('desc').textContent='Nº '+(i+1)+' · Verificar em projeto'
+ ctrl.update();draw()
+}
+function clearList(){
+ $('results').replaceChildren();$('report').disabled=true;$('total').textContent=''
+}
+$('cross').onchange=()=>{clearList();seek()}
+$('scan').onclick=async()=>{
+ clearList();seek();msg('Verificando elementos…')
+ document.body.classList.add('busy')
+ try{
+ await new Promise(ok=>setTimeout(ok,60))
+ model.updateMatrixWorld(true)
+ const pairs=detect(parts,$('cross').checked)
+ $('total').textContent=pairs.length===1?'1 possível interferência':pairs.length+' possíveis interferências'
+ pairs.forEach((q,i)=>{
+ const btn=document.createElement('button')
+ btn.textContent=(i+1)+' · '+q.a.name+' × '+q.b.name
+ btn.onclick=()=>inspect(q,i,btn);$('results').append(btn)
+ })
+ $('report').disabled=false
+ $('report').onclick=()=>{
+ const rows=[['Número','Elemento A','GUID A','Elemento B','GUID B','Estado'],...pairs.map(({a,b},i)=>[i+1,a.name,a.guid,b.name,b.guid,'A verificar'])]
+ download(new Blob(['\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n')]),'revisao.csv')
+ }
+ $('results').firstChild?.click()
+ msg('Verificação concluída · '+parts.length+' malhas importadas. Marcador aproximado.')
+ }catch(err){console.error(err);msg('Análise interrompida. Verifique as malhas.')}finally{document.body.classList.remove('busy')}
+}
+
+for(let i=0;i<12;i++)block('Ripado '+i,6,0xb37a47,-2.95+i*.075,1.58,2.15,.045,2.8,.17)
+for(let i=0;i<5;i++)block('Caixilho '+i,4,0x213546,-.7+i*.85,1.65,2.09,.055,2.44,.065)
+for(let i=0;i<3;i++)block('Vidro lateral '+i,4,0x548894,3.03,1.66,-1.28+i*1.16,.09,2.3,1.09)
+for(let i=0;i<26;i++)block('Friso da cobertura '+i,5,0x40555c,-3.65+i*.29,3.46,0,.032,.044,5.44)
+load(demo,'demo');mode(false);inicio(true)
+$('inicio').onclick=()=>{mode(false);inicio(true)}
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$(b.dataset.ir).click())
+function enviarTema(){frame.contentWindow?.postMessage({tema:document.documentElement.dataset.tema},'*')}
+$('tema').onclick=()=>{const d=document.documentElement.dataset;d.tema=d.tema==='escuro'?'claro':'escuro';try{localStorage.setItem('tema4d',d.tema)}catch{}enviarTema()}
+giro(ctrl,r.domElement,()=>$('girar').checked&&!playing&&!focus&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('busy'))
+$('time').oninput=seek
+$('start').onclick=()=>{A=pose();msg('Vista inicial salva na sessão.')}
+$('end').onclick=()=>{B=pose();msg('Vista final salva na sessão.')}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{
+ const files=[...e.target.files]
+ if(files.every(x=>/\.ifc$/i.test(x.name))){
+ document.body.classList.add('busy');msg('Lendo IFC…')
+ const obj=await readIFC(files)
+ load(obj,files.map(x=>x.name+'|'+x.size).join(';'))
+ sourceFiles=files;mode(true);msg(files.map(x=>x.name).join(' + ')+' · Confira o alinhamento antes de verificar.');return
+ }
+ if(files.length>1||!/[.]glb$/i.test(f.name))throw Error('Selecione apenas IFCs ou um GLB.')
+ const manager=new T.LoadingManager()
+ manager.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error();return url})
+ const data=await new GLTFLoader(manager).parseAsync(await f.arrayBuffer(),'')
+ load(data.scene,f.name+'-'+f.size);msg(f.name+' · Distribua as peças pelas etapas.')
+ }catch(err){console.error(err);msg("Falha ao abrir. "+err.message)}finally{document.body.classList.remove('busy');e.target.value=''}
+ e.target.value=''
+}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('save').onclick=()=>download(new Blob([JSON.stringify({key,A,B,plan5:projectPlan.serialize(),route:$('route').value,finished:$('complete').checked,light:$('grade').value,steps:parts.map(o=>o.step),seconds:$('sec').value})]),'ajustes.json')
+$('read').onchange=async e=>{
+ try{
+ const q=JSON.parse(await e.target.files[0].text())
+ if(q.key!==key||![q.A,q.B].every(a=>Array.isArray(a)&&a.length===6&&a.every(Number.isFinite))||!Array.isArray(q.steps)||q.steps.length!==parts.length||!q.steps.every(i=>Number.isInteger(i)&&phases[i]))throw Error()
+ A=q.A;B=q.B;$('complete').checked=!!q.finished;$('grade').value=q.light||'day';$('grade').onchange();projectPlan.read(q.plan5);$('route').value=q.route||'custom';$('sec').value=q.seconds
+ document.querySelectorAll('#rows select').forEach((el,i)=>el.selectedIndex=parts[i].step=el.parentNode.dataset.k=q.steps[i])
+ seek();msg('Ajustes restaurados.')
+ }catch{msg('Confira o JSON e abra primeiro o mesmo modelo.')}
+ e.target.value=''
+}
+$('route').onchange=seek
+$('grade').onchange=()=>{
+ const warm=$('grade').value==='warm',soft=$('grade').value==='soft'
+ sun.color.set(warm?0xffb575:soft?0xe2f0ff:0xffeedc)
+ sun.position.set(-8,warm?6:14,7);sun.intensity=warm?3:soft?1.2:2.3
+ r.toneMapping=warm||soft?T.ACESFilmicToneMapping:T.NoToneMapping
+ r.toneMappingExposure=soft?1.25:1
+ draw()
+}
+$('still').onclick=()=>{draw();r.domElement.toBlob(b=>download(b,'vista.png'))}
+$('quality').onchange=()=>{const h=+$('quality').value;r.setSize(h*16/9,h,false);draw()}
+function run(record){
+ if(playing||!$('sec').reportValidity())return
+ const duration=1000*(+$('sec').value||12)
+ inicio(false)
+ $('time').value=0;seek()
+ if(record){
+ try{
+ const chunks=[],stream=r.domElement.captureStream(30)
+ rec=new MediaRecorder(stream,{mimeType:'video/webm'})
+ rec.ondataavailable=e=>chunks.push(e.data)
+ rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());download(new Blob(chunks,{type:'video/webm'}),'obra.webm')}
+ rec.start()
+ }catch{msg('Gravação indisponível. Tente o Edge ou Chrome com WebGL.');return}
+ }
+ playing=true;ctrl.enabled=false;document.body.classList.add('busy')
+ msg(record?'Gravando…':'Reproduzindo…')
+ const t0=performance.now()
+ function frame(now){
+ const t=Math.min(1,(now-t0)/duration)
+ $('time').value=t*1000;seek()
+ if(t<1)return requestAnimationFrame(frame)
+ if(record)rec.stop()
+ playing=false;ctrl.enabled=true;document.body.classList.remove('busy');msg('Passeio concluído.')
+ }
+ requestAnimationFrame(frame)
+}
+$('play').onclick=()=>run(false)
+$('record').onclick=()=>run(true)
+
+import {library} from './biblioteca'
+library(load,mode,download,msg)
+
+const frameBox=document.createElement('dialog')
+frameBox.id='quadro'
+frameBox.innerHTML='<div class="line"><strong>Pranchas ATHIS</strong><button id="transferIFC">Usar IFC aberto</button><button id="closeAthis">Voltar ao Estúdio</button></div><iframe title="Diagramador"></iframe>'
+document.body.append(frameBox)
+const frame=frameBox.querySelector('iframe')
+function transfer(){if(sourceFiles.length)frame.contentWindow.postMessage({action:'estudio-ifc',files:sourceFiles},'*')}
+$('openAthis').onclick=()=>{
+ frameBox.showModal();$('transferIFC').disabled=!sourceFiles.length
+ if(!frame.src){frame.onload=()=>{enviarTema();transfer()};frame.src='./Diagrama-ATHIS.html'}
+ else if(sourceFiles.length&&frame._last!==sourceFiles)transfer()
+ frame._last=sourceFiles
+}
+$('transferIFC').onclick=transfer
+$('closeAthis').onclick=()=>frameBox.close()

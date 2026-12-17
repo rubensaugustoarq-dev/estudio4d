@@ -1,0 +1,57 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Estúdio 4D • Diagrama ATHIS</title>
+<script>(d=>{let t;try{t=localStorage.getItem('tema4d')}catch{}d.dataset.tema=t||(matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro');addEventListener('message',e=>{if(e.source===parent&&['claro','escuro'].includes(e.data?.tema))d.dataset.tema=e.data.tema})})(document.documentElement)</script>
+<style>
+:root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;--font-d:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;--bg:#f5f5f7;--panel:#fff;--panel-2:#fafafa;--hover:#f0f0f2;--line:#e3e3e8;--line-2:#ededf0;--text:#1d1d1f;--muted:#6e6e73;--faint:#85858b;--soft:#ebebee;--on:#fff;--grad:linear-gradient(180deg,#3a3a3c,#1d1d1f);--shadow:0 1px 2px #0000000a,0 6px 20px #0000000d;--c-blue:#2563b9;--c-green:#23824e;--c-amber:#9a6412;--c-violet:#7b52ab;--c-gray:#6b7482;--c-teal:#0f8a8a;--c-orange:#c0602a;--c-rosa:#b0457a;--dots:#00000021;--parede:#2c2c2e;--leve:#a1a1a6;--piso:#f0f0f3;color-scheme:light}
+:root[data-tema=escuro]{--bg:#000;--panel:#1c1c1e;--panel-2:#141416;--hover:#2a2a2d;--line:#2c2c2e;--line-2:#232325;--text:#f5f5f7;--muted:#a1a1a6;--faint:#85858b;--soft:#2c2c2e;--on:#000;--grad:linear-gradient(180deg,#fff,#d1d1d6);--shadow:0 1px 2px #0006,0 8px 24px #0005;--c-blue:#86b9ff;--c-green:#8dd8ab;--c-amber:#f0c674;--c-violet:#c6a2f0;--c-gray:#aeb7c5;--c-teal:#7fd6d2;--c-orange:#ffb27a;--c-rosa:#efa4c9;--dots:#ffffff1f;--parede:#e5e5ea;--leve:#6e6e73;--piso:#242427;color-scheme:dark}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{font:14px/1.5 var(--font);letter-spacing:-.005em;color:var(--text);background:var(--bg)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+button,.btn,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:34px;padding:0 13px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:background .12s,transform .12s}
+button:hover,.btn:hover{background:var(--hover)}button:active{transform:scale(.985)}button:disabled{opacity:.45;cursor:default}
+.primary,button.on{background:var(--grad);border-color:transparent;color:var(--on);box-shadow:0 5px 14px #0002}.primary:hover,button.on:hover{background:var(--grad);filter:brightness(1.12)}
+select,textarea,input:not([type=checkbox],[type=range],[type=file]){min-height:34px;padding:5px 10px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-size:13px;min-width:0}select{cursor:pointer;padding-right:6px}
+:is(button,.btn,input,select,textarea,summary):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+input[type=range]{accent-color:var(--text);min-width:90px;cursor:pointer}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:34px;height:20px;border-radius:20px;background:color-mix(in srgb,var(--faint) 45%,transparent);margin:0;position:relative;cursor:pointer;flex:none;vertical-align:-5px;transition:background .15s}input[type=checkbox]:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--panel);top:2px;left:2px;transition:transform .15s}input[type=checkbox]:checked{background:var(--text)}input[type=checkbox]:checked:before{transform:translateX(14px)}input[type=checkbox]:disabled{opacity:.45}
+h2{font:700 21px/1.25 var(--font-d);letter-spacing:-.02em;margin:0 0 8px}h3{font:650 14px/1.4 var(--font);margin:20px 0 8px}p,small{color:var(--muted)}a{color:var(--c-blue)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:24px;width:min(650px,94vw);max-height:92vh;color:var(--text);background:var(--panel);box-shadow:0 22px 60px #0004}dialog::backdrop{background:#0006;backdrop-filter:blur(3px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+label>input[type=checkbox]:first-child{margin-right:7px}
+canvas{letter-spacing:0}
+body{height:auto}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}strong{margin-right:auto;font:700 17px/1.3 var(--font-d);letter-spacing:-.02em}nav{padding:10px 18px;border-bottom:1px solid var(--line)}nav .active{background:var(--grad);color:var(--on);border-color:transparent}main{display:grid;grid-template-columns:minmax(0,1fr) 318px}aside{background:var(--panel-2);border-left:1px solid var(--line);padding:16px;max-height:calc(100vh - 115px);overflow:auto}section{padding:16px 18px;min-width:0}
+#paper{touch-action:none;width:100%;min-width:560px;display:block;background:#fff;box-shadow:0 4px 18px #0002}#paper g[data-i]{cursor:grab}#paper text{pointer-events:none;user-select:none;letter-spacing:0}#paper image{pointer-events:none}
+label{display:block;font-size:12.5px;margin:7px 0;color:var(--muted)}label input:not([type=checkbox]),label select,textarea{display:block;width:100%;margin-top:3px;color:var(--text)}label.btn{display:inline-flex;margin:0;color:inherit;font-size:13px}label.btn.primary{color:var(--on)}
+h3{margin:6px 0}hr{border:0;border-top:1px solid var(--line);margin:16px 0}p{font-size:13px}.grid,#panel{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#panel label:nth-child(-n+7){grid-column:1/-1}dialog{width:min(560px,95vw)}#notice{font-weight:600;margin:9px 0;min-height:21px}#counter{margin-left:auto}#pageBox{overflow:auto;max-height:calc(100vh - 225px)}#current{font-size:15px}.lista{max-height:215px;overflow:auto;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:4px 12px}
+@media(max-width:830px){main{display:block}aside{max-height:none;border:0}}
+</style>
+<header><strong>Estúdio 4D　/　Pranchas ATHIS</strong><button id="ifcStart" class="primary">IFC → Pranchas</button><button id="meta">Carimbo</button><button id="save">Salvar modelo</button><label class=btn>Abrir JSON<input id="read" type=file accept=".json" hidden></label><button id="pdf">PDF completo</button><button class=primary id="zip">Gerar entrega ZIP</button></header>
+<nav id="tabs"></nav>
+<main><section><div class=row><strong id=current></strong><button id="undo">Desfazer</button><button id="minus">−</button><button id="plus">＋</button><button id="single">PDF da folha</button></div>
+<div id="notice" role=status></div><div id=pageBox><svg id=paper viewBox="0 0 841 594" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<p>A1 horizontal · Solte um PDF ou imagem sobre a área desejada. Arraste o módulo para mover ou use o quadrado do canto inferior para redimensionar. A malha tem passo de 5 mm. O carimbo é fixo.</p></section>
+<aside><h3>Folha</h3><label>Título<input id=title maxlength=90></label><label><input id="empty" type=checkbox checked> Mostrar guia nos espaços vazios</label>
+<hr><h3 id=which>Módulo</h3><div id="block">
+<label>Conteúdo<input id=label maxlength=70></label><label>Tipo<select id=type></select></label>
+<div class=grid id=coords></div><label>Observação ou escala gráfica da origem<input id=scale maxlength=36 placeholder="Sem escala"></label>
+<label>Texto do módulo<textarea id=note rows=3 maxlength=900></textarea></label>
+<div class=row><label class=btn>Inserir PDF, PNG ou JPG<input type=file id=pic accept=".pdf,image/png,image/jpeg" hidden></label><button id=clear>Limpar</button></div>
+<label><input type="checkbox" id="actual"> Manter tamanho original do PDF (100%)</label><label>Trocar conteúdo com<select id=swap></select></label><div class=row><button id=exchange>Trocar</button><button id=remove>Remover módulo</button></div></div>
+<p><button id=add>＋ Módulo</button> <button id=reset>Restaurar folha</button></p>
+<p>Imagens são ajustadas proporcionalmente. Confira as cotas antes de emitir. O guia é um estudo de composição. Assinaturas e anexos permanecem separados.</p></aside></main>
+<dialog id=metadata><h3>Carimbo comum às cinco folhas</h3><div id=panel></div><button id=done class=primary>Aplicar</button></dialog>
+<dialog id="ifcBox" style="width:min(800px,94vw)">
+<div class="row"><strong>Vistas do modelo IFC</strong><label class="btn primary">Abrir IFC<input id="ifcInput" type="file" accept=".ifc" multiple hidden></label><button id="ifcClose">Fechar</button></div>
+<p id="ifcStatus" role="status">Escolha um IFC local ou use o arquivo já aberto no Estúdio.</p>
+<div class="grid"><label>Modelo<select id="ifcFile"></select></label><label>Finalidade do arquivo<select id="ifcRole"><option value="existing">Arquitetura · existente</option><option value="proposal">Arquitetura · proposta</option><option value="power">Elétrica e iluminação</option><option value="sewer">Esgoto sanitário</option><option value="water">Água fria</option></select></label>
+<label>Pavimento da planta<select id="ifcFloor"></select></label><label>Altura absoluta de corte · m (eixo vertical)<input id="ifcLevel" type="number" step="any" value="1.2"></label>
+<label>Posição do corte A–A · % da profundidade<input id="ifcA" type="number" min="1" max="99" value="50"></label>
+<label>Posição do corte B–B · % da largura<input id="ifcB" type="number" min="1" max="99" value="50"></label>
+<label>Frente da edificação<select id="ifcFront"><option value="0">−Y do IFC</option><option value="90">+X do IFC</option><option value="180">+Y do IFC</option><option value="270">−X do IFC</option></select></label>
+<label>Aplicação<select id="ifcApply"><option value="auto">Mapear módulos ATHIS</option><option value="one">Somente o módulo selecionado</option></select></label></div>
+<label id="oneView" hidden>Vista para o módulo selecionado<select id="ifcView"></select></label>
+<label><input type="checkbox" id="ifcMarks" checked> Indicar A–A e B–B na planta. Regenere os três juntos se mudar a posição.</label><label><input id="ifcUpdate" type="checkbox"> Atualizar também vistas IFC anteriores. Conteúdo manual permanece protegido.</label>
+<div id="ifcList" class="lista"></div>
+<p>O arquivo define a geometria, você define a disciplina. Não misture redes no mesmo arquivo. Escala nominal automática nas projeções ortogonais. Confira as medidas do IFC e imprima em tamanho real. Confira níveis e orientação.</p>
+<button id="ifcRun" disabled class="primary">Gerar e posicionar</button> <button id="ifcBack">Ver pranchas</button></dialog>
+<script>/*APP*/</script></html>

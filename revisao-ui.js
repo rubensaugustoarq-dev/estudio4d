@@ -39,7 +39,7 @@ export function revisao(atual,download){
    document.body.classList.add('busy')
    $('rvStatus').textContent='Lendo revisão anterior…'
    try{
-     old=await readIFC(files)
+     old=await readIFC(files,false)
      if(parts!==atual())throw Error('O modelo mudou. Repita a comparação.')
      const rows=comparar(old.children,parts)
      const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.01,200)

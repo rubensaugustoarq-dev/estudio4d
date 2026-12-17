@@ -1,10 +1,11 @@
 import {metadata,preflight} from './intake'
 import * as T from 'three'
-import {IfcAPI} from 'web-ifc'
+import {propriedades} from './propriedades.mjs'
+import {IFCRELASSOCIATESMATERIAL,IFCRELDEFINESBYTYPE,IFCRELDEFINESBYPROPERTIES,IfcAPI} from 'web-ifc'
 import wasm from './node_modules/web-ifc/web-ifc.wasm'
 import {MeshBVH} from 'three-mesh-bvh'
 let api
-export async function readIFC(files){
+export async function readIFC(files,detalhar=true){
  const schemas=[]
  for(const f of files)schemas.push(await preflight(f))
  if(!api){
@@ -20,7 +21,7 @@ export async function readIFC(files){
  const before=root.children.length
  try{
  const {info,spaces}=metadata(api,id,f,schemas[i])
- const seen=new Set()
+ const seen=new Set(),elementos=new Map()
  let bad=0,dups=0
  api.StreamAllMeshes(id,m=>{
  const line=api.GetLine(id,m.expressID)
@@ -39,6 +40,14 @@ export async function readIFC(files){
  geo.computeVertexNormals()
  const c=p.color,o=new T.Mesh(geo,new T.MeshStandardMaterial({color:new T.Color(c.x,c.y,c.z),side:T.DoubleSide}))
  o.applyMatrix4(new T.Matrix4().fromArray(p.flatTransformation))
+ if(detalhar){
+   if(!elementos.has(m.expressID))elementos.set(m.expressID,{
+     expressID:m.expressID,tipo:line.ObjectType?.value,tag:line.Tag?.value,
+     altura:line.OverallHeight?.value,largura:line.OverallWidth?.value,
+     unidade:info.unidade,grupos:[],materiais:[]
+   })
+   o.dados=elementos.get(m.expressID)
+ }
  o.ifcName=line.Name?.value||'';o.ifcFile=f.name
  o.ifcClass=type;o.source=i;o.item=i+'-'+m.expressID
  o.name=f.name+' · '+type+' #'+m.expressID+' '+(line.Name?.value||'')
@@ -55,6 +64,9 @@ export async function readIFC(files){
  root.add(o)
  }
  })
+ if(detalhar)try{
+   propriedades(api,id,{IFCRELASSOCIATESMATERIAL,IFCRELDEFINESBYTYPE,IFCRELDEFINESBYPROPERTIES},elementos)
+ }catch(err){info.avisos.push('Leitura parcial das propriedades IFC.');console.warn(err)}
  info.elementos=seen.size
  info.malhas=root.children.length-before
  if(bad)info.avisos.push(bad+' identificadores ausentes ou fora do padrão.')

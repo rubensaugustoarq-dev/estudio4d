@@ -20,6 +20,17 @@ DATA;
 #9=IFCEXTRUDEDAREASOLID(#8,#2,#7,2.);
 #10=IFCSHAPEREPRESENTATION(#3,'Body','SweptSolid',(#9));
 #11=IFCPRODUCTDEFINITIONSHAPE($,$,(#10));
+#100=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('RF60'),$);
+#101=IFCPROPERTYSET('0000000000000000000101',$,'Pset_WallCommon',$,(#100));
+#102=IFCRELDEFINESBYPROPERTIES('0000000000000000000102',$,$,$,(#27),#101);
+#103=IFCMATERIAL('Concreto',$,$);
+#104=IFCRELASSOCIATESMATERIAL('0000000000000000000104',$,$,$,(#27),#103);
+#105=IFCQUANTITYAREA('NetSideArea',$,$,2.5,$);
+#106=IFCQUANTITYVOLUME('NetVolume',$,$,1.25,$);
+#107=IFCELEMENTQUANTITY('0000000000000000000107',$,'Qto_WallBaseQuantities',$,$,(#105,#106));
+#108=IFCRELDEFINESBYPROPERTIES('0000000000000000000108',$,$,$,(#27),#107);
+#109=IFCWALLTYPE('0000000000000000000109',$,'Tipo A',$,$,$,$,$,$,.STANDARD.);
+#110=IFCRELDEFINESBYTYPE('0000000000000000000110',$,$,$,(#27),#109);
 `
  const text=start+ids.map(([id,x],i)=>{
  const k=20+4*i
@@ -41,8 +52,26 @@ async function run(){
  await page.goto(pathToFileURL(require('path').resolve('index.html')).href)
  const add=(selector,name,ids)=>page.setInputFiles(selector,{name,mimeType:'application/octet-stream',buffer:modelo(ids)})
  try{
- await add('#file','atual.ifc',[[1,0],[2,4],[3,6]])
+ await add('#file','atual.ifc',[[1,0],[2,3],[3,6]])
  await page.waitForSelector('#rvAbrir')
+ const plano=()=>page.locator('#rows select,#tasks input,#firstDay,#timed').evaluateAll(ns=>ns.map(n=>[n.value,n.checked]))
+ const original=await plano()
+ const canvas=page.locator('#view')
+ for(const modo of ['real','sketch']){
+   await page.selectOption('#modo',modo)
+   await canvas.click()
+   await page.waitForSelector('#insDados div')
+   const props=await page.locator('#insDados').textContent()
+   console.log('Inspeção',modo,props)
+   for(const v of ['0000000000000000000002','IFCWALL','Tipo A','Concreto','FireRating','RF60','NetSideArea','2.5','NetVolume','1.25','Paredes'])assert.ok(props.includes(v),v)
+   await page.click('#insIsolar')
+   await page.click('#insOcultar')
+   await canvas.click()
+   assert.equal(await page.locator('#insDados div').count(),0)
+   await page.click('#insTudo')
+   assert.deepEqual(await plano(),original)
+ }
+ await page.selectOption('#modo','real')
  await add('#rvArquivo','anterior.ifc',[[4,8],[2,2],[1,0]])
  await page.waitForSelector('#rv[open] canvas')
  const labels=await page.locator('#rvFiltros button').allTextContents()

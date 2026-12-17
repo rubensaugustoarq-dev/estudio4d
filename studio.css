@@ -59,3 +59,12 @@ body.inicio #abrir{display:grid;justify-items:center;gap:6px;text-align:center;p
 #rvCena{height:clamp(240px,50vh,650px);margin:12px 0;border-radius:12px;overflow:hidden}
 #rvCena canvas{display:block;width:100%;height:100%}
 #rvEntrada{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+
+#inspetor{border-bottom:1px solid var(--line);padding:10px 0 16px}
+#inspetor .line{flex-wrap:wrap;gap:5px}
+#inspetor button{padding:6px 9px;font-size:12px}
+#insDados,#insAjuda{overflow-wrap:anywhere;user-select:text}
+#insDados div{display:grid;grid-template-columns:minmax(0,40%) 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line-2);font-size:12px}
+#insDados small{color:var(--muted);font-size:12px}
+#insDados details{padding:8px 0}
+#insDados summary{cursor:pointer;font-weight:600}

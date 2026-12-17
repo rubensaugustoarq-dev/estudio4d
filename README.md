@@ -26,6 +26,11 @@ Abra primeiro a revisão atual. Em **Revisão BIM**, selecione **Selecionar revi
 
 A comparação reúne as malhas de cada elemento e vincula GlobalIds únicos. Repetidos ou inválidos são contados separadamente por revisão. Verifica classe, nome, pavimento e assinatura dos triângulos com vértices arredondados em milímetros. Alterações de triangulação ou origem podem aparecer como mudança. Não verifica todos os parâmetros IFC. IDs recriados podem aparecer como remoção e adição. A vista usa as peças atuais e sobrepõe as removidas da versão anterior. Confira as diferenças com o projetista.
 
+## Inspetor IFC
+Em **Revisão BIM**, clique em uma peça visível para consultar classe, arquivo, GlobalId, etapa e dados disponíveis no IFC. Arraste para orbitar. Use **Isolar**, **Ocultar** ou **Mostrar tudo** para ajustar a cena. A visibilidade é temporária e não restringe a verificação de interferências. Saia do foco de uma interferência com o comando de vista inicial antes de selecionar.
+
+O inspetor lê propriedades simples, listas, quantitativos, tipo e associações de materiais. Usa valores exportados sem estimar área ou volume. Quando não houver unidade explícita no campo, confira a unidade da grandeza no projeto original. Não edita o IFC.
+
 ## Desenvolver
 Teste com `npm test`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.

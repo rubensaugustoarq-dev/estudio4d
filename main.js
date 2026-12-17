@@ -1,3 +1,4 @@
+import {inspetor} from './inspetor'
 import {revisao} from './revisao-ui'
 import {vinculos,preparar,validarProjeto,limite} from './projeto.mjs'
 import {schedule} from './cronograma'
@@ -22,6 +23,25 @@ let sujo=true,etapaAtual=6,linhas=[]
 const emBlocos=()=>$('modo').value==='sketch'||parts.length>PESADO
 const phases=['Sempre','Base','Estrutura','Paredes','Esquadrias','Cobertura','Acabamento']
 const projectPlan=schedule(phases,download,seek)
+const destaqueIFC=new T.MeshBasicMaterial({color:0x008edd,side:T.DoubleSide})
+const ficha=inspetor({canvas:r.domElement,cam,phases,partes:()=>parts,atualizar:filtrarIFC,
+ ativo:()=>!playing&&!focus&&!document.body.classList.contains('busy')})
+function filtrarIFC(){
+ if(!parts)return
+ for(const o of parts){
+   o.visible=o.step<=etapaAtual&&ficha.visivel(o)
+   if(ficha.marcado(o)){
+     o.insBase??=o.material
+     o.material=destaqueIFC
+   }else if(o.insBase){o.material=o.insBase;delete o.insBase}
+ }
+ sujo=true;draw()
+}
+function sairInspecao(){
+ ficha.limpar()
+ for(const o of parts||[])if(o.insBase){o.material=o.insBase;delete o.insBase}
+ sujo=true
+}
 function draw(){
  baseStudio.visible=!site.visible&&!focus&&!document.body.classList.contains('review');
  if(parts){
@@ -29,7 +49,7 @@ function draw(){
  const usar=emBlocos()
  if(usar!==bloco.ligado){bloco.ligado=usar;sujo||=usar}
  if(usar){
- if(sujo){model.updateMatrixWorld(true);bloco.montar(parts);sujo=false}
+ if(sujo){model.updateMatrixWorld(true);bloco.montar(parts.filter(ficha.visivel));sujo=false}
  if(focus){bloco.focar(parts,...par);bloco.tudo()}else{bloco.semFoco();bloco.etapa(etapaAtual)}
  }
  model.visible=!usar
@@ -47,7 +67,7 @@ function seek(){
  restore()
 
  const t=+$('time').value/1000,finished=$('complete').checked,n=projectPlan.frame(finished?1:t)
- etapaAtual=n;parts.forEach(o=>o.visible=o.step<=n)
+ etapaAtual=n;parts.forEach(o=>o.visible=o.step<=n&&ficha.visivel(o))
  $('stage').textContent=phases[n]
  $('idx').textContent='Etapa '+n+' de 6'
  $('desc').textContent=['','Preparar a base','Montar a estrutura','Executar as vedações','Instalar portas e janelas','Fechar a cobertura','Finalizar a obra'][n]
@@ -105,7 +125,7 @@ function load(obj,id){
  const list=[],box=new T.Box3().setFromObject(obj),scale=10/box.getSize(new T.Vector3()).length()
  obj.traverse(o=>{if(o.isMesh)list.push(o)})
  if(!list.length||!Number.isFinite(scale)||scale<=0)throw Error()
- if(model)guardarAjustes()
+ if(model){guardarAjustes();sairInspecao()}
  sourceFiles=[];clearList()
  if(model){s.remove(model);parts.forEach(o=>{o.geometry.dispose();if(!o.original)o.material.dispose?.()})}
  $('intake').replaceChildren()
@@ -121,6 +141,7 @@ function load(obj,id){
  }
  }
  const ifc=list[0].item!=null
+ ficha.iniciar(ifc)
  $('rvEntrada').hidden=!ifc
  $('rvStatus').textContent=''
  $('scan').disabled=!ifc
@@ -194,6 +215,7 @@ function restore(){
 }
 const inicio=v=>document.body.classList.toggle('inicio',v)
 function mode(review){
+ sairInspecao()
  inicio(false)
  document.body.classList.toggle('review',review)
  $('panel').hidden=review;$('bim').hidden=!review
@@ -208,7 +230,7 @@ for(const [id,k] of [['plus',.8],['minus',1.25]])$(id).onclick=()=>{cam.position
 const ghost=new T.MeshBasicMaterial({color:0x8ba1ab,transparent:true,opacity:.12,depthWrite:false})
 const red=new T.MeshStandardMaterial({color:0xe24d39,side:T.DoubleSide,transparent:true,opacity:.82}),blue=new T.MeshStandardMaterial({color:0x1375cc,side:T.DoubleSide,transparent:true,opacity:.82})
 function inspect(q,i,btn){
- restore()
+ sairInspecao();restore()
  document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('active',b===btn))
  focus=q.center;par=[q.a.item,q.b.item];site.visible=false;s.background.set(0xf4f4f6)
  if(!emBlocos())for(const o of parts){
@@ -225,7 +247,7 @@ function clearList(){
 }
 $('cross').onchange=()=>{clearList();seek()}
 $('scan').onclick=async()=>{
- clearList();seek();msg('Verificando elementos…')
+ sairInspecao();clearList();seek();msg('Verificando elementos…')
  document.body.classList.add('busy')
  try{
  await new Promise(ok=>setTimeout(ok,60))
@@ -298,6 +320,7 @@ $('still').onclick=()=>{draw();r.domElement.toBlob(b=>download(b,'vista.png'))}
 $('quality').onchange=()=>{const h=+$('quality').value;r.setSize(h*16/9,h,false);draw()}
 function run(record){
  if(playing||!$('sec').reportValidity())return
+ sairInspecao()
  const duration=1000*(+$('sec').value||12)
  inicio(false)
  $('time').value=0;seek()

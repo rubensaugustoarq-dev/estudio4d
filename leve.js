@@ -50,7 +50,7 @@ export function leve(r,s,cam,sun){
  const pos=new Float32Array(nv*3),cor=new Uint16Array(nv*4),idx=new Uint32Array(ni)
  let v=0,i=0
  for(const o of lista){
- const g=o.geometry,q=g.attributes.position,m=o.matrixWorld,mat=o.original||o.material
+ const g=o.geometry,q=g.attributes.position,m=o.matrixWorld,mat=o.insBase?o.material:(o.original||o.material)
  c.copy((Array.isArray(mat)?mat[0]:mat).color||c.set(0xcccccc))
  const R=c.r*65535,G=c.g*65535,B=c.b*65535
  for(let k=0;k<q.count;k++){

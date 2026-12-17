@@ -13,7 +13,11 @@ Abre modelos IFC direto no navegador: visualização 3D, sequência ilustrativa 
 
 A verificação de interferências é uma triagem geométrica. Confirme cada ocorrência com o projetista.
 
+## Cópia do planejamento 5D
+Em Planejamento 5D, use **Salvar plano 5D** para baixar o JSON. Em outro computador ou revisão, abra o modelo, escolha **Carregar plano 5D** e confirme a troca. O arquivo contém início, dias e custos das seis etapas e vínculo com a reprodução. Não inclui geometria, câmera nem atribuições de peças. Guarde a cópia junto ao projeto, fora do repositório.
+
 ## Desenvolver
+Teste com `node --test plano.test.cjs`. O navegador carrega `plano.js` diretamente, sem compilação.
 O código está nos arquivos `.js`. Com Node instalado, rode `npm ci` e `npm run build` para gerar `studio.js` e `Diagrama-ATHIS.html`. O `pasta.js` e o `sw.js` são usados direto, sem compilar. Ao publicar uma versão nova, aumente o número em `CACHE`, no `sw.js`.
 
 Não coloque IFCs, ajustes nem dados de clientes neste repositório.
